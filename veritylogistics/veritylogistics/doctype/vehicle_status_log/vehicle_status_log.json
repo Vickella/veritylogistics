@@ -9,8 +9,8 @@
   "status_timestamp",
   "operational_status",
   "maintenance_status",
-  "col_1",
   "odometer",
+  "col_1",
   "location",
   "reference_doctype",
   "reference_name",
@@ -47,13 +47,13 @@
    "label": "Maintenance Status"
   },
   {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "odometer",
    "fieldtype": "Float",
    "label": "Odometer"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "location",

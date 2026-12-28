@@ -7,9 +7,9 @@
  "field_order": [
   "vehicle_type",
   "category",
-  "col_1",
   "is_freight_vehicle",
   "is_passenger_vehicle",
+  "col_1",
   "is_trailer",
   "requires_trailer",
   "has_seat_map"
@@ -32,10 +32,6 @@
    "options": "Freight\nPassenger\nMixed\nUtility\nCourier\nSpecialised\nTrailer"
   },
   {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "0",
    "fieldname": "is_freight_vehicle",
    "fieldtype": "Check",
@@ -46,6 +42,10 @@
    "fieldname": "is_passenger_vehicle",
    "fieldtype": "Check",
    "label": "Is Passenger Vehicle"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
   },
   {
    "default": "0",

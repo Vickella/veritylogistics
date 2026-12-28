@@ -12,8 +12,8 @@
   "customer",
   "customer_name",
   "is_internal_operation",
-  "col_1",
   "status",
+  "col_1",
   "billing_status",
   "payment_status",
   "is_delayed",
@@ -31,8 +31,8 @@
   "net_weight",
   "weight_uom",
   "volume",
-  "packages",
   "col_cargo2",
+  "packages",
   "route",
   "loading_location",
   "delivery_location",
@@ -53,11 +53,13 @@
   "exchange_rate",
   "agreed_rate",
   "additional_charges",
-  "total_amount",
   "col_fin2",
+  "total_amount",
   "allocated_trip_cost",
+  "billed_amount",
   "sales_invoice",
-  "proof_of_delivery"
+  "proof_of_delivery",
+  "title"
  ],
  "fields": [
   {
@@ -111,10 +113,6 @@
    "label": "Internal Operation"
   },
   {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "Draft",
    "fieldname": "status",
    "fieldtype": "Select",
@@ -122,6 +120,10 @@
    "in_standard_filter": 1,
    "label": "Load Status",
    "options": "Draft\nQuoted\nBooked\nAwaiting Assignment\nAssigned\nAwaiting Loading\nPartially Loaded\nLoaded\nIn Transit\nPartially Delivered\nDelivered\nDelivery Confirmed\nCancelled\nFailed"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
   },
   {
    "default": "Not Billed",
@@ -233,13 +235,13 @@
    "label": "Volume (m3)"
   },
   {
+   "fieldname": "col_cargo2",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "packages",
    "fieldtype": "Int",
    "label": "Packages"
-  },
-  {
-   "fieldname": "col_cargo2",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "route",
@@ -359,14 +361,14 @@
    "options": "currency"
   },
   {
+   "fieldname": "col_fin2",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "total_amount",
    "fieldtype": "Currency",
    "label": "Total Revenue Amount",
    "options": "currency"
-  },
-  {
-   "fieldname": "col_fin2",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "allocated_trip_cost",
@@ -395,6 +397,14 @@
    "fieldtype": "Link",
    "label": "Proof of Delivery",
    "options": "Proof of Delivery",
+   "read_only": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
    "read_only": 1
   }
  ],
@@ -448,5 +458,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,booking,vehicle,driver,origin,destination"
 }

@@ -26,12 +26,13 @@
   "daily_operating_expenses",
   "driver_remittance",
   "cash_variance",
-  "net_profit",
   "col_2",
+  "net_profit",
   "status",
   "customer",
   "sales_invoice",
-  "remarks"
+  "remarks",
+  "title"
  ],
  "fields": [
   {
@@ -183,6 +184,10 @@
    "read_only": 1
   },
   {
+   "fieldname": "col_2",
+   "fieldtype": "Column Break"
+  },
+  {
    "default": "0",
    "fieldname": "net_profit",
    "fieldtype": "Currency",
@@ -190,10 +195,6 @@
    "label": "Daily Net Profit",
    "options": "currency",
    "read_only": 1
-  },
-  {
-   "fieldname": "col_2",
-   "fieldtype": "Column Break"
   },
   {
    "default": "Draft",
@@ -220,6 +221,14 @@
    "fieldname": "remarks",
    "fieldtype": "Small Text",
    "label": "Remarks"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -269,5 +278,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,vehicle,driver,conductor,shift_date"
 }

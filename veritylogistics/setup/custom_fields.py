@@ -1,9 +1,39 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+
+def _apply_link_presentation_property_setters():
+    """Ensure native ERPNext Link fields display human-readable titles and search fields."""
+    specs = [
+        ("Driver", "title_field", "full_name", "Data"),
+        ("Driver", "show_title_field_in_link", "1", "Check"),
+        ("Driver", "search_fields", "full_name,license_number,driver_type,assigned_vehicle", "Data"),
+        ("Vehicle", "search_fields", "license_plate,fleet_number,make,model,vehicle_type", "Data"),
+        ("Employee", "title_field", "employee_name", "Data"),
+        ("Employee", "show_title_field_in_link", "1", "Check"),
+        ("Employee", "search_fields", "employee_name,company,branch", "Data"),
+        ("Customer", "title_field", "customer_name", "Data"),
+        ("Customer", "show_title_field_in_link", "1", "Check"),
+        ("Customer", "search_fields", "customer_name,customer_group,territory", "Data"),
+        ("Supplier", "title_field", "supplier_name", "Data"),
+        ("Supplier", "show_title_field_in_link", "1", "Check"),
+        ("Supplier", "search_fields", "supplier_name,supplier_group", "Data"),
+        ("Project", "title_field", "project_name", "Data"),
+        ("Project", "show_title_field_in_link", "1", "Check"),
+        ("Project", "search_fields", "project_name,customer,status", "Data"),
+        ("Bank Account", "title_field", "account_name", "Data"),
+        ("Bank Account", "show_title_field_in_link", "1", "Check"),
+        ("Bank Account", "search_fields", "account_name,bank,bank_account_no", "Data"),
+    ]
+    for dt, prop, val, ptype in specs:
+        if frappe.db.exists("DocType", dt):
+            make_property_setter(dt, None, prop, val, ptype, for_doctype=True)
 
 
 def setup_custom_fields():
     """Create and update custom fields on native ERPNext DocTypes."""
+    _apply_link_presentation_property_setters()
     custom_fields = {
         "Vehicle": [
             {
@@ -214,7 +244,7 @@ def setup_custom_fields():
         "Driver": [
             {
                 "fieldname": "vl_driver_section",
-                "label": "VerityLogistics Driver Profile",
+                "label": "Personnel and Assignment",
                 "fieldtype": "Section Break",
                 "insert_after": "address",
             },
@@ -246,11 +276,17 @@ def setup_custom_fields():
                 "in_standard_filter": 1,
             },
             {
+                "fieldname": "vl_driver_col",
+                "fieldtype": "Column Break",
+                "insert_after": "availability_status",
+            },
+            {
                 "fieldname": "assigned_vehicle",
                 "label": "Assigned Vehicle",
                 "fieldtype": "Link",
                 "options": "Vehicle",
-                "insert_after": "availability_status",
+                "insert_after": "vl_driver_col",
+                "in_list_view": 1,
             },
             {
                 "fieldname": "assigned_branch",
@@ -258,6 +294,7 @@ def setup_custom_fields():
                 "fieldtype": "Link",
                 "options": "Branch",
                 "insert_after": "assigned_vehicle",
+                "in_list_view": 1,
             },
             {
                 "fieldname": "conductor_user",
@@ -267,15 +304,17 @@ def setup_custom_fields():
                 "insert_after": "assigned_branch",
             },
             {
-                "fieldname": "vl_driver_col",
-                "fieldtype": "Column Break",
-                "insert_after": "assigned_vehicle",
+                "fieldname": "vl_qual_section",
+                "label": "Qualifications and Compliance",
+                "fieldtype": "Section Break",
+                "insert_after": "conductor_user",
+                "depends_on": "eval:!['Conductor','Driver Assistant'].includes(doc.driver_type)",
             },
             {
                 "fieldname": "medical_certificate_no",
                 "label": "Medical Certificate No",
                 "fieldtype": "Data",
-                "insert_after": "vl_driver_col",
+                "insert_after": "vl_qual_section",
             },
             {
                 "fieldname": "medical_expiry_date",
@@ -284,10 +323,15 @@ def setup_custom_fields():
                 "insert_after": "medical_certificate_no",
             },
             {
+                "fieldname": "vl_qual_col",
+                "fieldtype": "Column Break",
+                "insert_after": "medical_expiry_date",
+            },
+            {
                 "fieldname": "defensive_driving_cert",
                 "label": "Defensive Driving Certificate",
                 "fieldtype": "Data",
-                "insert_after": "medical_expiry_date",
+                "insert_after": "vl_qual_col",
             },
             {
                 "fieldname": "defensive_driving_expiry",
@@ -296,18 +340,30 @@ def setup_custom_fields():
                 "insert_after": "defensive_driving_cert",
             },
             {
+                "fieldname": "vl_policy_section",
+                "label": "Driving Policies",
+                "fieldtype": "Section Break",
+                "insert_after": "defensive_driving_expiry",
+                "depends_on": "eval:!['Conductor','Driver Assistant'].includes(doc.driver_type)",
+            },
+            {
                 "fieldname": "max_driving_hours_per_day",
-                "label": "Max Driving Hours / Day",
+                "label": "Max Driving Hours per Day",
                 "fieldtype": "Float",
                 "default": "10",
-                "insert_after": "defensive_driving_expiry",
+                "insert_after": "vl_policy_section",
+            },
+            {
+                "fieldname": "vl_policy_col",
+                "fieldtype": "Column Break",
+                "insert_after": "max_driving_hours_per_day",
             },
             {
                 "fieldname": "min_rest_hours",
                 "label": "Minimum Rest Hours",
                 "fieldtype": "Float",
                 "default": "8",
-                "insert_after": "max_driving_hours_per_day",
+                "insert_after": "vl_policy_col",
             },
         ],
         "Customer": [
@@ -343,7 +399,7 @@ def setup_custom_fields():
         "Supplier": [
             {
                 "fieldname": "vl_transporter_section",
-                "label": "VerityLogistics Transporter Details",
+                "label": "Logistics & Fuel Supplier Classifications",
                 "fieldtype": "Section Break",
                 "insert_after": "is_transporter",
                 "collapsible": 1,
@@ -356,14 +412,26 @@ def setup_custom_fields():
                 "in_standard_filter": 1,
             },
             {
+                "fieldname": "is_fuel_supplier",
+                "label": "Is Fuel Supplier / Station",
+                "fieldtype": "Check",
+                "insert_after": "is_external_transporter",
+                "in_standard_filter": 1,
+            },
+            {
+                "fieldname": "vl_sup_col",
+                "fieldtype": "Column Break",
+                "insert_after": "is_fuel_supplier",
+            },
+            {
                 "fieldname": "transporter_rating",
                 "label": "Transporter Rating",
                 "fieldtype": "Rating",
-                "insert_after": "is_external_transporter",
+                "insert_after": "vl_sup_col",
             },
             {
                 "fieldname": "transporter_notes",
-                "label": "Transporter Notes",
+                "label": "Supplier / Transporter Notes",
                 "fieldtype": "Small Text",
                 "insert_after": "transporter_rating",
             },

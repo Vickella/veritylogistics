@@ -10,8 +10,8 @@
   "route",
   "service_type",
   "vehicle",
-  "col_1",
   "departure_time",
+  "col_1",
   "arrival_time",
   "seating_capacity",
   "enable_seat_management",
@@ -61,15 +61,15 @@
    "options": "Vehicle"
   },
   {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "departure_time",
    "fieldtype": "Time",
    "in_list_view": 1,
    "label": "Scheduled Departure",
    "reqd": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "arrival_time",

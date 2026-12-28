@@ -10,8 +10,8 @@
   "destination",
   "route_type",
   "is_cross_border",
-  "col_1",
   "planned_distance_km",
+  "col_1",
   "estimated_duration_hours",
   "expected_fuel_litres",
   "estimated_toll_cost",
@@ -62,15 +62,15 @@
    "label": "Is Cross-Border"
   },
   {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "planned_distance_km",
    "fieldtype": "Float",
    "in_list_view": 1,
    "label": "Planned Distance (km)",
    "reqd": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "estimated_duration_hours",

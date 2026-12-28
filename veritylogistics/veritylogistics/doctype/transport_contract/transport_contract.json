@@ -21,7 +21,8 @@
   "rates_sec",
   "rate_rules",
   "terms_sec",
-  "special_instructions"
+  "special_instructions",
+  "title"
  ],
  "fields": [
   {
@@ -135,6 +136,14 @@
    "fieldname": "special_instructions",
    "fieldtype": "Small Text",
    "label": "Special Loading / Delivery / Insurance Terms"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -174,5 +183,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,customer,contract_type,start_date"
 }

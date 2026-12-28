@@ -12,9 +12,9 @@
   "company",
   "external_transporter",
   "asset",
-  "col_1",
   "axle_configuration",
   "load_capacity_weight",
+  "col_1",
   "load_capacity_uom",
   "volume_capacity",
   "assigned_truck",
@@ -78,10 +78,6 @@
    "options": "Asset"
   },
   {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "axle_configuration",
    "fieldtype": "Data",
    "label": "Axle Configuration"
@@ -90,6 +86,10 @@
    "fieldname": "load_capacity_weight",
    "fieldtype": "Float",
    "label": "Load Capacity Weight"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
   },
   {
    "default": "Tonne",

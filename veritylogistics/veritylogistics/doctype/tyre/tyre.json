@@ -11,8 +11,8 @@
   "tyre_size",
   "purchase_date",
   "purchase_cost",
-  "col_1",
   "condition",
+  "col_1",
   "assigned_vehicle",
   "assigned_trailer",
   "wheel_position",
@@ -62,16 +62,16 @@
    "label": "Purchase Cost"
   },
   {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "New",
    "fieldname": "condition",
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Condition",
    "options": "New\nGood\nWorn\nRetreaded\nNeeds Replacement\nDisposed"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "assigned_vehicle",

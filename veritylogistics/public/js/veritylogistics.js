@@ -26,3 +26,65 @@ $(document).on("page-change", function () {
         }, 400);
     });
 });
+
+// System-wide contextual Link filters for VerityLogistics operational forms
+const VL_OPERATIONAL_DOCTYPES = [
+    "Logistics Trip",
+    "Freight Booking",
+    "Transport Load",
+    "Fleet Maintenance Job",
+    "Driver Advance",
+    "Transport Expense",
+    "Vehicle Inspection",
+    "Logistics Incident",
+    "Passenger Booking",
+    "Commuter Daily Shift",
+    "Trip Ticketing Shift",
+    "Conductor Daily Settlement",
+];
+
+VL_OPERATIONAL_DOCTYPES.forEach((dt) => {
+    frappe.ui.form.on(dt, {
+        setup(frm) {
+            if (frm.fields_dict.driver) {
+                frm.set_query("driver", () => ({
+                    query: "veritylogistics.services.link_query.get_eligible_drivers",
+                    filters: { company: frm.doc.company, role_mode: "driver" },
+                }));
+            }
+            if (frm.fields_dict.conductor) {
+                frm.set_query("conductor", () => ({
+                    query: "veritylogistics.services.link_query.get_eligible_drivers",
+                    filters: { company: frm.doc.company, role_mode: "conductor" },
+                }));
+            }
+            if (frm.fields_dict.external_transporter) {
+                frm.set_query("external_transporter", () => ({
+                    query: "veritylogistics.services.link_query.get_external_transporters",
+                }));
+            }
+            if (frm.fields_dict.vehicle) {
+                frm.set_query("vehicle", () => {
+                    const filters = {};
+                    if (frm.doc.company) filters.company = frm.doc.company;
+                    return { filters };
+                });
+            }
+            if (frm.fields_dict.trailer) {
+                frm.set_query("trailer", () => {
+                    const filters = {};
+                    if (frm.doc.company) filters.company = frm.doc.company;
+                    return { filters };
+                });
+            }
+            if (frm.fields_dict.trip) {
+                frm.set_query("trip", () => {
+                    const filters = {};
+                    if (frm.doc.company) filters.company = frm.doc.company;
+                    if (frm.doc.vehicle) filters.vehicle = frm.doc.vehicle;
+                    return { filters };
+                });
+            }
+        },
+    });
+});

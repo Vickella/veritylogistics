@@ -12,9 +12,9 @@
   "payment_source",
   "amount",
   "currency",
-  "col_1",
   "trip",
   "vehicle",
+  "col_1",
   "trailer",
   "transport_load",
   "driver",
@@ -23,7 +23,8 @@
   "status",
   "receipt_no",
   "attachment",
-  "description"
+  "description",
+  "title"
  ],
  "fields": [
   {
@@ -84,10 +85,6 @@
    "options": "Currency"
   },
   {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "trip",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -99,6 +96,10 @@
    "fieldtype": "Link",
    "label": "Vehicle",
    "options": "Vehicle"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "trailer",
@@ -153,6 +154,14 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -197,5 +206,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,vehicle,trip,expense_type,expense_date"
 }

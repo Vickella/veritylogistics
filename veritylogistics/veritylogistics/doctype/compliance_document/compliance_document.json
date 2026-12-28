@@ -11,15 +11,16 @@
   "document_type",
   "document_number",
   "is_mandatory",
-  "col_1",
   "vehicle",
+  "col_1",
   "trailer",
   "driver",
   "route",
   "issue_date",
   "expiry_date",
   "status",
-  "attachment"
+  "attachment",
+  "title"
  ],
  "fields": [
   {
@@ -67,15 +68,15 @@
    "label": "Mandatory for Dispatch"
   },
   {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "vehicle",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Vehicle",
    "options": "Vehicle"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "trailer",
@@ -120,6 +121,14 @@
    "fieldname": "attachment",
    "fieldtype": "Attach",
    "label": "Document Scan"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -162,5 +171,8 @@
  ],
  "sort_field": "expiry_date",
  "sort_order": "ASC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,document_type,vehicle,driver,expiry_date"
 }

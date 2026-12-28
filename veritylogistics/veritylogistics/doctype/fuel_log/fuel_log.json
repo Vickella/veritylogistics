@@ -5,38 +5,49 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "txn_sec",
   "naming_series",
   "company",
   "fuel_date",
+  "odometer_reading",
+  "col_1",
   "vehicle",
   "trip",
   "driver",
+  "title",
+  "purchase_sec",
   "fuel_source",
-  "col_1",
   "fuel_type",
   "quantity_litres",
   "unit_price",
   "total_cost",
   "currency",
-  "odometer_reading",
+  "col_purchase",
+  "supplier",
+  "receipt_reference",
+  "fuel_warehouse",
+  "fuel_item",
+  "stock_entry",
+  "purchase_invoice",
+  "metrics_sec",
   "previous_odometer",
   "distance_covered",
-  "metrics_sec",
+  "expected_km_per_litre",
+  "col_2",
   "km_per_litre",
   "litres_per_100km",
   "cost_per_km",
-  "expected_km_per_litre",
+  "anomaly_sec",
   "anomaly_flag",
-  "anomaly_notes",
-  "col_2",
-  "supplier",
-  "fuel_warehouse",
-  "fuel_item",
-  "receipt_reference",
-  "stock_entry",
-  "purchase_invoice"
+  "col_anom",
+  "anomaly_notes"
  ],
  "fields": [
+  {
+   "fieldname": "txn_sec",
+   "fieldtype": "Section Break",
+   "label": "Transaction Details"
+  },
   {
    "default": "VL-FUL-.YYYY.-.#####",
    "fieldname": "naming_series",
@@ -62,6 +73,15 @@
    "reqd": 1
   },
   {
+   "fieldname": "odometer_reading",
+   "fieldtype": "Float",
+   "label": "Odometer Reading (km)"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "vehicle",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -84,16 +104,25 @@
    "options": "Driver"
   },
   {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "purchase_sec",
+   "fieldtype": "Section Break",
+   "label": "Fuel Purchase or Issue"
+  },
+  {
    "default": "External Station",
    "fieldname": "fuel_source",
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Fuel Source",
    "options": "External Station\nCompany Tank\nFuel Card\nDriver Funded\nCredit Purchase\nExternal Transporter"
-  },
-  {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
   },
   {
    "default": "Diesel",
@@ -106,7 +135,7 @@
    "fieldname": "quantity_litres",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "Quantity (Litres)",
+   "label": "Fuel Quantity (L)",
    "reqd": 1
   },
   {
@@ -132,75 +161,21 @@
    "options": "Currency"
   },
   {
-   "fieldname": "odometer_reading",
-   "fieldtype": "Float",
-   "label": "Odometer Reading (km)"
-  },
-  {
-   "fieldname": "previous_odometer",
-   "fieldtype": "Float",
-   "label": "Previous Odometer (km)",
-   "read_only": 1
-  },
-  {
-   "fieldname": "distance_covered",
-   "fieldtype": "Float",
-   "label": "Distance Covered (km)",
-   "read_only": 1
-  },
-  {
-   "fieldname": "metrics_sec",
-   "fieldtype": "Section Break",
-   "label": "Consumption Metrics & Anomaly Detection"
-  },
-  {
-   "fieldname": "km_per_litre",
-   "fieldtype": "Float",
-   "label": "km / Litre",
-   "read_only": 1
-  },
-  {
-   "fieldname": "litres_per_100km",
-   "fieldtype": "Float",
-   "label": "Litres / 100 km",
-   "read_only": 1
-  },
-  {
-   "fieldname": "cost_per_km",
-   "fieldtype": "Currency",
-   "label": "Cost / km",
-   "options": "currency",
-   "read_only": 1
-  },
-  {
-   "fieldname": "expected_km_per_litre",
-   "fieldtype": "Float",
-   "label": "Expected km / Litre",
-   "read_only": 1
-  },
-  {
-   "default": "0",
-   "fieldname": "anomaly_flag",
-   "fieldtype": "Check",
-   "in_list_view": 1,
-   "label": "Anomaly Detected",
-   "read_only": 1
-  },
-  {
-   "fieldname": "anomaly_notes",
-   "fieldtype": "Small Text",
-   "label": "Anomaly Details",
-   "read_only": 1
-  },
-  {
-   "fieldname": "col_2",
+   "fieldname": "col_purchase",
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:doc.fuel_source!='Company Tank'",
    "fieldname": "supplier",
    "fieldtype": "Link",
    "label": "Fuel Station / Supplier",
    "options": "Supplier"
+  },
+  {
+   "depends_on": "eval:doc.fuel_source!='Company Tank'",
+   "fieldname": "receipt_reference",
+   "fieldtype": "Data",
+   "label": "Fuel Receipt / Slip No"
   },
   {
    "depends_on": "eval:doc.fuel_source=='Company Tank'",
@@ -217,11 +192,6 @@
    "options": "Item"
   },
   {
-   "fieldname": "receipt_reference",
-   "fieldtype": "Data",
-   "label": "Fuel Receipt / Slip No"
-  },
-  {
    "fieldname": "stock_entry",
    "fieldtype": "Link",
    "label": "Stock Entry",
@@ -234,10 +204,79 @@
    "label": "Purchase Invoice",
    "options": "Purchase Invoice",
    "read_only": 1
+  },
+  {
+   "fieldname": "metrics_sec",
+   "fieldtype": "Section Break",
+   "label": "Consumption Analysis"
+  },
+  {
+   "fieldname": "previous_odometer",
+   "fieldtype": "Float",
+   "label": "Previous Odometer (km)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "distance_covered",
+   "fieldtype": "Float",
+   "label": "Distance Covered (km)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expected_km_per_litre",
+   "fieldtype": "Float",
+   "label": "Expected Efficiency (km/L)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "km_per_litre",
+   "fieldtype": "Float",
+   "label": "Actual Efficiency (km/L)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "litres_per_100km",
+   "fieldtype": "Float",
+   "label": "Consumption (L / 100 km)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_per_km",
+   "fieldtype": "Currency",
+   "label": "Cost per Kilometre",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "anomaly_sec",
+   "fieldtype": "Section Break",
+   "label": "Anomaly Detection"
+  },
+  {
+   "default": "0",
+   "fieldname": "anomaly_flag",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Anomaly Detected",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_anom",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "anomaly_notes",
+   "fieldtype": "Small Text",
+   "label": "Anomaly Details",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-12-28 18:00:00.000000",
+ "modified": "2026-12-29 01:00:00.000000",
  "modified_by": "Administrator",
  "module": "VerityLogistics",
  "name": "Fuel Log",
@@ -280,7 +319,10 @@
    "role": "Transport Accountant"
   }
  ],
+ "search_fields": "title,vehicle,driver,trip,supplier,fuel_date",
+ "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title"
 }

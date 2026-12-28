@@ -25,8 +25,8 @@
   "planned_arrival",
   "actual_departure",
   "actual_arrival",
-  "col_sched",
   "planned_distance_km",
+  "col_sched",
   "actual_distance_km",
   "start_odometer",
   "end_odometer",
@@ -64,7 +64,8 @@
   "contribution_margin",
   "operating_profit",
   "subcontractor_purchase_invoice",
-  "remarks"
+  "remarks",
+  "title"
  ],
  "fields": [
   {
@@ -200,13 +201,13 @@
    "label": "Actual Arrival"
   },
   {
-   "fieldname": "col_sched",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "planned_distance_km",
    "fieldtype": "Float",
    "label": "Planned Distance (km)"
+  },
+  {
+   "fieldname": "col_sched",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "actual_distance_km",
@@ -456,6 +457,14 @@
    "fieldname": "remarks",
    "fieldtype": "Small Text",
    "label": "Dispatch / Operational Remarks"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -513,5 +522,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,vehicle,driver,origin,destination,trip_date"
 }

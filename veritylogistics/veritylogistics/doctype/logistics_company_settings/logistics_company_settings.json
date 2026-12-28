@@ -9,9 +9,9 @@
   "company",
   "default_branch",
   "default_cost_center",
-  "col_nat1",
   "enable_freight_transport",
   "enable_scheduled_passenger",
+  "col_nat1",
   "enable_commuter_transport",
   "enable_charter_transport",
   "enable_internal_transport",
@@ -22,8 +22,8 @@
   "enable_load_management",
   "enable_trailer_management",
   "enable_weighbridge_recording",
-  "col_fr2",
   "enable_partial_loading",
+  "col_fr2",
   "enable_proof_of_delivery",
   "default_billing_policy",
   "invoice_generation_policy",
@@ -33,8 +33,8 @@
   "default_pos_profile",
   "walk_in_passenger_customer",
   "ticket_print_format",
-  "col_pax2",
   "enable_seat_reservations",
+  "col_pax2",
   "enable_recurring_schedules",
   "enable_conductor_assignments",
   "auto_close_ticketing_at_capacity",
@@ -46,8 +46,8 @@
   "enable_fuel_inventory",
   "enable_maintenance_management",
   "enable_tyre_management",
-  "col_sh2",
   "enable_driver_advances",
+  "col_sh2",
   "enable_expense_approvals",
   "enable_cargo_insurance",
   "enable_multi_currency",
@@ -99,10 +99,6 @@
    "options": "Cost Center"
   },
   {
-   "fieldname": "col_nat1",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "0",
    "fieldname": "enable_freight_transport",
    "fieldtype": "Check",
@@ -114,6 +110,10 @@
    "fieldname": "enable_scheduled_passenger",
    "fieldtype": "Check",
    "label": "Scheduled Passenger Transportation"
+  },
+  {
+   "fieldname": "col_nat1",
+   "fieldtype": "Column Break"
   },
   {
    "default": "0",
@@ -177,14 +177,14 @@
    "label": "Weighbridge Recording"
   },
   {
-   "fieldname": "col_fr2",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "1",
    "fieldname": "enable_partial_loading",
    "fieldtype": "Check",
    "label": "Partial Loading and Delivery"
+  },
+  {
+   "fieldname": "col_fr2",
+   "fieldtype": "Column Break"
   },
   {
    "default": "1",
@@ -244,14 +244,14 @@
    "options": "Print Format"
   },
   {
-   "fieldname": "col_pax2",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "1",
    "fieldname": "enable_seat_reservations",
    "fieldtype": "Check",
    "label": "Seat Reservations"
+  },
+  {
+   "fieldname": "col_pax2",
+   "fieldtype": "Column Break"
   },
   {
    "default": "1",
@@ -319,14 +319,14 @@
    "label": "Tyre Management"
   },
   {
-   "fieldname": "col_sh2",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "1",
    "fieldname": "enable_driver_advances",
    "fieldtype": "Check",
    "label": "Driver Advances"
+  },
+  {
+   "fieldname": "col_sh2",
+   "fieldtype": "Column Break"
   },
   {
    "default": "1",

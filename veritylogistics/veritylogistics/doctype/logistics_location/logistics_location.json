@@ -9,8 +9,8 @@
   "location_type",
   "city",
   "country",
-  "col_1",
   "is_border_post",
+  "col_1",
   "branch",
   "warehouse",
   "latitude",
@@ -49,14 +49,14 @@
    "options": "Country"
   },
   {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "0",
    "fieldname": "is_border_post",
    "fieldtype": "Check",
    "label": "Is Border Post"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "branch",

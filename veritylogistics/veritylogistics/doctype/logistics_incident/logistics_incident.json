@@ -11,16 +11,17 @@
   "incident_type",
   "severity",
   "status",
-  "col_1",
   "vehicle",
   "trailer",
+  "col_1",
   "driver",
   "trip",
   "transport_load",
   "estimated_financial_impact",
   "insurance_claim_no",
   "description",
-  "resolution_notes"
+  "resolution_notes",
+  "title"
  ],
  "fields": [
   {
@@ -74,10 +75,6 @@
    "options": "Open\nUnder Investigation\nInsurance Claimed\nResolved\nClosed"
   },
   {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "vehicle",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -89,6 +86,10 @@
    "fieldtype": "Link",
    "label": "Trailer",
    "options": "Trailer"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "driver",
@@ -129,6 +130,14 @@
    "fieldname": "resolution_notes",
    "fieldtype": "Small Text",
    "label": "Action Taken & Resolution"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -176,5 +185,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,vehicle,driver,incident_date"
 }

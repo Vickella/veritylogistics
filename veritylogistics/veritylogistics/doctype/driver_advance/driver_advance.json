@@ -12,8 +12,8 @@
   "driver_name",
   "trip",
   "vehicle",
-  "col_1",
   "currency",
+  "col_1",
   "requested_amount",
   "approved_amount",
   "paid_amount",
@@ -27,7 +27,8 @@
   "payment_account",
   "payment_journal_entry",
   "settlement_journal_entry",
-  "remarks"
+  "remarks",
+  "title"
  ],
  "fields": [
   {
@@ -85,15 +86,15 @@
    "options": "Vehicle"
   },
   {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "USD",
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
    "options": "Currency"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "requested_amount",
@@ -191,6 +192,14 @@
    "fieldname": "remarks",
    "fieldtype": "Small Text",
    "label": "Remarks"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -235,5 +244,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,driver,trip,advance_date"
 }

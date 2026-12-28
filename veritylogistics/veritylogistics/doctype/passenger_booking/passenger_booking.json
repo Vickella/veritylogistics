@@ -30,11 +30,13 @@
   "discount_amount",
   "net_amount",
   "payment_method",
-  "payment_status",
   "col_pay",
+  "payment_status",
   "status",
   "refund_amount",
-  "sales_invoice"
+  "boarded",
+  "sales_invoice",
+  "title"
  ],
  "fields": [
   {
@@ -207,16 +209,16 @@
    "options": "Cash\nMobile Money\nCard\nBank Transfer\nPrepaid\nCredit Account"
   },
   {
+   "fieldname": "col_pay",
+   "fieldtype": "Column Break"
+  },
+  {
    "default": "Unpaid",
    "fieldname": "payment_status",
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Payment Status",
    "options": "Unpaid\nPaid\nRefunded"
-  },
-  {
-   "fieldname": "col_pay",
-   "fieldtype": "Column Break"
   },
   {
    "default": "Confirmed",
@@ -245,6 +247,14 @@
    "fieldtype": "Link",
    "label": "Sales Invoice / POS Receipt",
    "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
    "read_only": 1
   }
  ],
@@ -292,5 +302,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,passenger_name,trip,route"
 }

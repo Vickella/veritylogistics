@@ -11,9 +11,9 @@
   "route",
   "vehicle_type",
   "cargo_category",
-  "col_1",
   "pricing_basis",
   "rate",
+  "col_1",
   "rate_uom",
   "currency",
   "minimum_charge",
@@ -66,10 +66,6 @@
    "options": "\nGeneral Cargo\nMining Products\nAgricultural Commodities\nConstruction Materials\nFuel and Liquids\nContainers\nRefrigerated Goods\nMachinery and Equipment\nParcels and Courier\nBulk Commodities\nSpecialised Cargo"
   },
   {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "Tonnage",
    "fieldname": "pricing_basis",
    "fieldtype": "Select",
@@ -85,6 +81,10 @@
    "label": "Rate",
    "options": "currency",
    "reqd": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
   },
   {
    "default": "Tonne",

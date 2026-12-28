@@ -12,8 +12,8 @@
   "customer_name",
   "booking_date",
   "transport_contract",
-  "is_internal_operation",
   "col_1",
+  "is_internal_operation",
   "status",
   "route",
   "loading_location",
@@ -24,8 +24,8 @@
   "items",
   "total_net_weight",
   "total_volume",
-  "total_packages",
   "col_cargo",
+  "total_packages",
   "special_handling_notes",
   "requires_insurance",
   "pricing_sec",
@@ -34,8 +34,8 @@
   "currency",
   "exchange_rate",
   "agreed_rate",
-  "additional_charges",
   "col_price",
+  "additional_charges",
   "base_freight_charge",
   "estimated_revenue",
   "billing_policy",
@@ -43,7 +43,8 @@
   "dispatch_sec",
   "is_subcontracted",
   "assigned_vehicle",
-  "assigned_transporter"
+  "assigned_transporter",
+  "title"
  ],
  "fields": [
   {
@@ -99,14 +100,14 @@
    "options": "Transport Contract"
   },
   {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
    "default": "0",
    "fieldname": "is_internal_operation",
    "fieldtype": "Check",
    "label": "Internal Transport Operation (No Customer Billing)"
-  },
-  {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
   },
   {
    "default": "Draft",
@@ -174,14 +175,14 @@
    "read_only": 1
   },
   {
+   "fieldname": "col_cargo",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "total_packages",
    "fieldtype": "Int",
    "label": "Total Packages",
    "read_only": 1
-  },
-  {
-   "fieldname": "col_cargo",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "special_handling_notes",
@@ -233,15 +234,15 @@
    "options": "currency"
   },
   {
+   "fieldname": "col_price",
+   "fieldtype": "Column Break"
+  },
+  {
    "default": "0",
    "fieldname": "additional_charges",
    "fieldtype": "Currency",
    "label": "Additional Charges",
    "options": "currency"
-  },
-  {
-   "fieldname": "col_price",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "base_freight_charge",
@@ -294,6 +295,14 @@
    "fieldtype": "Link",
    "label": "External Transporter",
    "options": "Supplier"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -340,5 +349,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,customer,cargo_description,loading_location,delivery_location,booking_date"
 }

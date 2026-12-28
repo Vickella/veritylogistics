@@ -45,7 +45,8 @@
   "discrepancy_notes",
   "col_fin",
   "remittance_journal_entry",
-  "consolidated_sales_invoice"
+  "consolidated_sales_invoice",
+  "title"
  ],
  "fields": [
   {
@@ -329,6 +330,14 @@
    "label": "Consolidated Sales Invoice (Non-POS)",
    "options": "Sales Invoice",
    "read_only": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -382,5 +391,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,conductor,vehicle,settlement_date"
 }

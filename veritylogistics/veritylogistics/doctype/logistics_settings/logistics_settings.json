@@ -27,17 +27,17 @@
   "enable_subcontracted_transport",
   "enable_internal_transport",
   "enable_passenger_ticketing",
+  "col_feat",
   "enable_veritypos_ticketing",
   "enable_seat_reservations",
-  "col_feat",
   "enable_trailer_management",
   "enable_fuel_management",
   "enable_fuel_inventory",
   "enable_maintenance_management",
   "enable_tyre_management",
   "enable_driver_advances",
-  "enable_route_scheduling",
   "col_feat2",
+  "enable_route_scheduling",
   "enable_proof_of_delivery",
   "enable_customer_portal",
   "enable_gps_integration",
@@ -193,6 +193,10 @@
    "label": "Passenger Ticketing"
   },
   {
+   "fieldname": "col_feat",
+   "fieldtype": "Column Break"
+  },
+  {
    "default": "0",
    "fieldname": "enable_veritypos_ticketing",
    "fieldtype": "Check",
@@ -203,10 +207,6 @@
    "fieldname": "enable_seat_reservations",
    "fieldtype": "Check",
    "label": "Seat Reservations"
-  },
-  {
-   "fieldname": "col_feat",
-   "fieldtype": "Column Break"
   },
   {
    "default": "1",
@@ -245,14 +245,14 @@
    "label": "Driver Advances and Settlements"
   },
   {
+   "fieldname": "col_feat2",
+   "fieldtype": "Column Break"
+  },
+  {
    "default": "1",
    "fieldname": "enable_route_scheduling",
    "fieldtype": "Check",
    "label": "Route Scheduling"
-  },
-  {
-   "fieldname": "col_feat2",
-   "fieldtype": "Column Break"
   },
   {
    "default": "1",

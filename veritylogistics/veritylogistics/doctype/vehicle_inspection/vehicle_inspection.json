@@ -11,13 +11,14 @@
   "inspection_type",
   "vehicle",
   "trailer",
-  "trip",
   "col_1",
+  "trip",
   "inspector",
   "odometer",
   "overall_result",
   "has_critical_defect",
-  "remarks"
+  "remarks",
+  "title"
  ],
  "fields": [
   {
@@ -67,14 +68,14 @@
    "options": "Trailer"
   },
   {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "trip",
    "fieldtype": "Link",
    "label": "Logistics Trip",
    "options": "Logistics Trip"
-  },
-  {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "inspector",
@@ -105,6 +106,14 @@
    "fieldname": "remarks",
    "fieldtype": "Small Text",
    "label": "Inspection Findings"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -146,5 +155,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,vehicle,driver,inspection_date"
 }

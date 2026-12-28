@@ -12,8 +12,8 @@
   "trip",
   "vehicle",
   "route",
-  "col_1",
   "conductor",
+  "col_1",
   "conductor_user",
   "pos_opening_shift",
   "status",
@@ -25,8 +25,8 @@
   "seating_capacity",
   "tickets_sold",
   "remaining_capacity",
-  "col_rev",
   "currency",
+  "col_rev",
   "gross_ticket_revenue",
   "discounts_total",
   "refunds_total",
@@ -35,12 +35,13 @@
   "cash_sales",
   "mobile_money_sales",
   "card_sales",
-  "col_pay2",
   "bank_transfer_sales",
+  "col_pay2",
   "prepaid_sales",
   "credit_sales",
   "electronic_sales",
-  "conductor_settlement"
+  "conductor_settlement",
+  "title"
  ],
  "fields": [
   {
@@ -100,10 +101,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "col_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "conductor",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -111,6 +108,10 @@
    "label": "Conductor",
    "options": "Driver",
    "reqd": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "conductor_user",
@@ -184,15 +185,15 @@
    "read_only": 1
   },
   {
-   "fieldname": "col_rev",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "USD",
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
    "options": "Currency"
+  },
+  {
+   "fieldname": "col_rev",
+   "fieldtype": "Column Break"
   },
   {
    "default": "0",
@@ -257,16 +258,16 @@
    "read_only": 1
   },
   {
-   "fieldname": "col_pay2",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "0",
    "fieldname": "bank_transfer_sales",
    "fieldtype": "Currency",
    "label": "Bank Transfer Sales",
    "options": "currency",
    "read_only": 1
+  },
+  {
+   "fieldname": "col_pay2",
+   "fieldtype": "Column Break"
   },
   {
    "default": "0",
@@ -297,6 +298,14 @@
    "fieldtype": "Link",
    "label": "Conductor Daily Settlement",
    "options": "Conductor Daily Settlement",
+   "read_only": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
    "read_only": 1
   }
  ],
@@ -346,5 +355,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,trip,vehicle,conductor,shift_date"
 }

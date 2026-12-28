@@ -23,13 +23,14 @@
   "shortage_quantity",
   "damaged_quantity",
   "rejected_quantity",
-  "col_2",
   "gps_latitude",
+  "col_2",
   "gps_longitude",
   "receiver_acknowledgement",
   "attachment",
   "remarks",
-  "status"
+  "status",
+  "title"
  ],
  "fields": [
   {
@@ -146,14 +147,14 @@
    "label": "Rejected Quantity"
   },
   {
-   "fieldname": "col_2",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "gps_latitude",
    "fieldtype": "Float",
    "label": "GPS Latitude",
    "precision": "6"
+  },
+  {
+   "fieldname": "col_2",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "gps_longitude",
@@ -184,6 +185,14 @@
    "in_list_view": 1,
    "label": "POD Status",
    "options": "Draft\nConfirmed\nDisputed"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -225,5 +234,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,trip,load,receiver_name"
 }
