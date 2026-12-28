@@ -34,6 +34,21 @@
   "loads_sec",
   "loads",
   "total_load_weight",
+  "passenger_sec",
+  "passenger_schedule",
+  "passenger_trip_status",
+  "ticketing_status",
+  "seating_capacity",
+  "seats_reserved",
+  "tickets_sold",
+  "passengers_boarded",
+  "col_pax",
+  "available_capacity",
+  "default_fare",
+  "expected_ticket_revenue",
+  "actual_ticket_sales",
+  "active_ticketing_shift",
+  "conductor_settlement",
   "stops_sec",
   "stops",
   "financials_sec",
@@ -82,7 +97,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Trip Type",
-   "options": "Freight\nPassenger Scheduled\nPassenger Charter\nInternal Fleet\nEmpty Positioning"
+   "options": "Freight\nPassenger Scheduled\nPassenger Charter\nCommuter\nInternal Fleet\nEmpty Positioning"
   },
   {
    "default": "Draft",
@@ -215,6 +230,7 @@
    "label": "Empty Kilometres"
   },
   {
+   "depends_on": "eval:['Freight','Internal Fleet'].includes(doc.trip_type)",
    "fieldname": "loads_sec",
    "fieldtype": "Section Break",
    "label": "Loads & Consignments"
@@ -229,6 +245,107 @@
    "fieldname": "total_load_weight",
    "fieldtype": "Float",
    "label": "Total Load Weight (Tonnes)",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:['Passenger Scheduled','Passenger Charter','Commuter'].includes(doc.trip_type)",
+   "fieldname": "passenger_sec",
+   "fieldtype": "Section Break",
+   "label": "Passenger Capacity & Ticketing"
+  },
+  {
+   "fieldname": "passenger_schedule",
+   "fieldtype": "Link",
+   "label": "Passenger Schedule",
+   "options": "Passenger Schedule"
+  },
+  {
+   "default": "Planned",
+   "fieldname": "passenger_trip_status",
+   "fieldtype": "Select",
+   "label": "Passenger Trip Status",
+   "options": "Planned\nBoarding\nReady for Departure\nIn Transit\nArrived\nCompleted\nCancelled"
+  },
+  {
+   "default": "Not Opened",
+   "fieldname": "ticketing_status",
+   "fieldtype": "Select",
+   "label": "Ticketing Status",
+   "options": "Not Opened\nOpen for Ticket Sales\nSold Out / Automatically Closed\nManually Closed\nCancelled"
+  },
+  {
+   "default": "0",
+   "fieldname": "seating_capacity",
+   "fieldtype": "Int",
+   "label": "Seating Capacity"
+  },
+  {
+   "default": "0",
+   "fieldname": "seats_reserved",
+   "fieldtype": "Int",
+   "label": "Seats Reserved (Advance)",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "tickets_sold",
+   "fieldtype": "Int",
+   "label": "Tickets / Places Sold",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "passengers_boarded",
+   "fieldtype": "Int",
+   "label": "Passengers Boarded",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_pax",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "available_capacity",
+   "fieldtype": "Int",
+   "label": "Available Capacity",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "default_fare",
+   "fieldtype": "Currency",
+   "label": "Standard Route Fare",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "expected_ticket_revenue",
+   "fieldtype": "Currency",
+   "label": "Expected Ticket Revenue",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "actual_ticket_sales",
+   "fieldtype": "Currency",
+   "label": "Actual Ticket Sales",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "active_ticketing_shift",
+   "fieldtype": "Link",
+   "label": "Active Ticketing Shift",
+   "options": "Trip Ticketing Shift",
+   "read_only": 1
+  },
+  {
+   "fieldname": "conductor_settlement",
+   "fieldtype": "Link",
+   "label": "Conductor Daily Settlement",
+   "options": "Conductor Daily Settlement",
    "read_only": 1
   },
   {

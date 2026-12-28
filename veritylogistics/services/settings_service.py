@@ -4,11 +4,24 @@ from frappe import _
 FEATURE_FIELDS = [
     "enable_freight_transport",
     "enable_passenger_transport",
+    "enable_scheduled_passenger",
+    "enable_commuter_transport",
+    "enable_charter_transport",
     "enable_fleet_management",
     "enable_subcontracted_transport",
     "enable_internal_transport",
+    "enable_load_management",
+    "enable_weighbridge_recording",
+    "enable_partial_loading",
     "enable_passenger_ticketing",
+    "enable_veritypos_ticketing",
     "enable_seat_reservations",
+    "enable_recurring_schedules",
+    "enable_conductor_assignments",
+    "auto_close_ticketing_at_capacity",
+    "enable_daily_conductor_settlements",
+    "enable_passenger_manifests",
+    "enable_segment_capacity_mode",
     "enable_trailer_management",
     "enable_fuel_management",
     "enable_fuel_inventory",
@@ -39,10 +52,22 @@ def get_logistics_settings(company=None):
         if cs_name:
             cs_doc = frappe.get_cached_doc("Logistics Company Settings", cs_name)
             merged = dict(global_settings)
-            for k, v in cs_doc.as_dict().items():
-                if v not in (None, ""):
+            cs_dict = cs_doc.as_dict()
+            # Explicitly apply company-level checkboxes (including 0) and non-empty values
+            for k, v in cs_dict.items():
+                if k in FEATURE_FIELDS or k.startswith("enable_") or k.startswith("auto_") or k.startswith("require_"):
+                    merged[k] = v
+                elif v not in (None, ""):
                     merged[k] = v
             merged["company"] = target_company
+            merged["enable_passenger_transport"] = int(
+                bool(
+                    merged.get("enable_passenger_transport")
+                    or merged.get("enable_scheduled_passenger")
+                    or merged.get("enable_commuter_transport")
+                    or merged.get("enable_charter_transport")
+                )
+            )
             return frappe._dict(merged)
 
     global_settings["company"] = target_company
@@ -52,11 +77,18 @@ def get_logistics_settings(company=None):
 def is_feature_enabled(feature_fieldname, company=None):
     """Check whether a feature flag is enabled for the given company."""
     settings = get_logistics_settings(company)
-    return bool(settings.get(feature_fieldname, 1))
+    if feature_fieldname == "enable_passenger_transport":
+        return bool(
+            settings.get("enable_passenger_transport")
+            or settings.get("enable_scheduled_passenger")
+            or settings.get("enable_commuter_transport")
+            or settings.get("enable_charter_transport")
+        )
+    return bool(settings.get(feature_fieldname, 0))
 
 
 def validate_feature_enabled(feature_fieldname, company=None, feature_label=None):
-    """Raise ValidationError if a disabled feature is accessed server-side."""
+    """Raise PermissionError if a disabled feature is accessed server-side."""
     if not is_feature_enabled(feature_fieldname, company):
         label = feature_label or feature_fieldname.replace("enable_", "").replace("_", " ").title()
         frappe.throw(
@@ -71,4 +103,6 @@ def validate_feature_enabled(feature_fieldname, company=None, feature_label=None
 def get_enabled_features(company=None):
     """Return dictionary of all feature flags for the specified company."""
     settings = get_logistics_settings(company)
-    return {f: bool(settings.get(f, 1)) for f in FEATURE_FIELDS}
+    res = {f: bool(settings.get(f, 0)) for f in FEATURE_FIELDS}
+    res["enable_passenger_transport"] = is_feature_enabled("enable_passenger_transport", company)
+    return res

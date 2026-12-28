@@ -1,5 +1,6 @@
 import frappe
 from frappe import _
+from veritylogistics.services.permission_service import get_report_company_clause
 
 
 def execute(filters=None):
@@ -18,7 +19,7 @@ def execute(filters=None):
         {"label": _("Anomaly"), "fieldname": "anomaly_flag", "fieldtype": "Check", "width": 80},
     ]
 
-    company_cond = "AND company = %(company)s" if filters.get("company") else ""
+    company_cond, params = get_report_company_clause(filters)
     data = frappe.db.sql(
         f"""
         SELECT name, fuel_date, vehicle, trip, fuel_source, quantity_litres,
@@ -27,7 +28,7 @@ def execute(filters=None):
         WHERE docstatus < 2 {company_cond}
         ORDER BY fuel_date DESC, modified DESC
         """,
-        filters,
+        params,
         as_dict=True,
     )
     return columns, data

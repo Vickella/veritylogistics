@@ -4,6 +4,8 @@ LOGISTICS_ROLES = [
     {"role_name": "Logistics Manager", "desk_access": 1},
     {"role_name": "Fleet Manager", "desk_access": 1},
     {"role_name": "Transport Dispatcher", "desk_access": 1},
+    {"role_name": "Freight Dispatcher", "desk_access": 1},
+    {"role_name": "Passenger Transport Manager", "desk_access": 1},
     {"role_name": "Transport Operations User", "desk_access": 1},
     {"role_name": "Driver", "desk_access": 1},
     {"role_name": "Conductor", "desk_access": 1},
@@ -14,8 +16,12 @@ LOGISTICS_ROLES = [
     {"role_name": "Compliance Officer", "desk_access": 1},
     {"role_name": "Transport Accountant", "desk_access": 1},
     {"role_name": "Transport Approver", "desk_access": 1},
+    {"role_name": "Settlement Approver", "desk_access": 1},
+    {"role_name": "Cashier", "desk_access": 1},
     {"role_name": "Logistics Auditor", "desk_access": 1},
+    {"role_name": "Auditor", "desk_access": 1},
     {"role_name": "Logistics Viewer", "desk_access": 1},
+    {"role_name": "Viewer", "desk_access": 1},
 ]
 
 

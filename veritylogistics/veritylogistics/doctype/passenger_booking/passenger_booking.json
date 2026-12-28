@@ -9,11 +9,15 @@
   "company",
   "schedule",
   "trip",
+  "trip_ticketing_shift",
+  "conductor",
   "travel_date",
   "booking_type",
+  "is_advance_booking",
   "col_1",
   "passenger_name",
   "passenger_phone",
+  "passenger_count",
   "customer",
   "passenger_category",
   "fare_class",
@@ -65,6 +69,18 @@
    "reqd": 1
   },
   {
+   "fieldname": "trip_ticketing_shift",
+   "fieldtype": "Link",
+   "label": "Ticketing Shift",
+   "options": "Trip Ticketing Shift"
+  },
+  {
+   "fieldname": "conductor",
+   "fieldtype": "Link",
+   "label": "Conductor",
+   "options": "Driver"
+  },
+  {
    "default": "Today",
    "fieldname": "travel_date",
    "fieldtype": "Date",
@@ -77,23 +93,37 @@
    "fieldname": "booking_type",
    "fieldtype": "Select",
    "label": "Booking Type",
-   "options": "Advance\nWalk-In\nCharter"
+   "options": "Advance\nWalk-In\nCommuter\nCharter"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_advance_booking",
+   "fieldtype": "Check",
+   "label": "Is Advance Booking"
   },
   {
    "fieldname": "col_1",
    "fieldtype": "Column Break"
   },
   {
+   "default": "Walk-In Passenger",
    "fieldname": "passenger_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Passenger Name",
-   "reqd": 1
+   "label": "Passenger Name"
   },
   {
    "fieldname": "passenger_phone",
    "fieldtype": "Data",
    "label": "Phone Number"
+  },
+  {
+   "default": "1",
+   "fieldname": "passenger_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Number of Passengers",
+   "reqd": 1
   },
   {
    "fieldname": "customer",
@@ -174,7 +204,7 @@
    "fieldname": "payment_method",
    "fieldtype": "Select",
    "label": "Payment Method",
-   "options": "Cash\nMobile Money\nCard\nBank Transfer\nCredit Account"
+   "options": "Cash\nMobile Money\nCard\nBank Transfer\nPrepaid\nCredit Account"
   },
   {
    "default": "Unpaid",
@@ -205,9 +235,15 @@
    "options": "currency"
   },
   {
+   "default": "0",
+   "fieldname": "boarded",
+   "fieldtype": "Check",
+   "label": "Boarded"
+  },
+  {
    "fieldname": "sales_invoice",
    "fieldtype": "Link",
-   "label": "Sales Invoice",
+   "label": "Sales Invoice / POS Receipt",
    "options": "Sales Invoice",
    "read_only": 1
   }

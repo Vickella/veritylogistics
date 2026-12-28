@@ -1,0 +1,97 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 22:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "trip_ticketing_shift",
+  "trip",
+  "vehicle",
+  "route",
+  "tickets_sold",
+  "cash_sales",
+  "electronic_sales",
+  "net_ticket_revenue"
+ ],
+ "fields": [
+  {
+   "fieldname": "trip_ticketing_shift",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Ticketing Shift",
+   "options": "Trip Ticketing Shift",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "trip_ticketing_shift.trip",
+   "fieldname": "trip",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Trip",
+   "options": "Logistics Trip",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "trip_ticketing_shift.vehicle",
+   "fieldname": "vehicle",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Vehicle",
+   "options": "Vehicle",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "trip_ticketing_shift.route",
+   "fieldname": "route",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Route",
+   "options": "Logistics Route",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "trip_ticketing_shift.tickets_sold",
+   "fieldname": "tickets_sold",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Tickets",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "trip_ticketing_shift.cash_sales",
+   "fieldname": "cash_sales",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Cash",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "trip_ticketing_shift.electronic_sales",
+   "fieldname": "electronic_sales",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Electronic",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "trip_ticketing_shift.net_ticket_revenue",
+   "fieldname": "net_ticket_revenue",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Net Revenue",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-28 22:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Conductor Settlement Trip",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

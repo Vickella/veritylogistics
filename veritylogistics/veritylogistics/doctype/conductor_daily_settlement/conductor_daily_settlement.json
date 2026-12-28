@@ -1,0 +1,386 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 22:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "branch",
+  "settlement_date",
+  "conductor",
+  "conductor_name",
+  "conductor_user",
+  "col_1",
+  "currency",
+  "status",
+  "vehicles_operated",
+  "trips_completed",
+  "tickets_sold",
+  "approved_by",
+  "shifts_sec",
+  "shifts",
+  "rev_sec",
+  "gross_ticket_revenue",
+  "discounts_total",
+  "refunds_total",
+  "net_ticket_revenue",
+  "col_rev2",
+  "expected_cash_collections",
+  "expected_electronic_collections",
+  "credit_sales",
+  "cash_sec",
+  "opening_cash_float",
+  "approved_cash_expenses",
+  "interim_cash_remittances",
+  "expected_cash_remittance",
+  "col_cash2",
+  "actual_cash_counted",
+  "actual_cash_remitted",
+  "cash_shortage",
+  "cash_overage",
+  "disc_sec",
+  "discrepancy_status",
+  "discrepancy_notes",
+  "col_fin",
+  "remittance_journal_entry",
+  "consolidated_sales_invoice"
+ ],
+ "fields": [
+  {
+   "default": "VL-STL-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "VL-STL-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch"
+  },
+  {
+   "default": "Today",
+   "fieldname": "settlement_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Settlement Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "conductor",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Conductor",
+   "options": "Driver",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "conductor.full_name",
+   "fieldname": "conductor_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Conductor Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "conductor_user",
+   "fieldtype": "Link",
+   "label": "Conductor User",
+   "options": "User"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Settlement Status",
+   "options": "Draft\nSubmitted\nApproved\nSettled\nClosed\nCancelled"
+  },
+  {
+   "fieldname": "vehicles_operated",
+   "fieldtype": "Data",
+   "label": "Vehicles Operated",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "trips_completed",
+   "fieldtype": "Int",
+   "label": "Trips Consolidated",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "tickets_sold",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Tickets Sold",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By (Supervisor)",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "shifts_sec",
+   "fieldtype": "Section Break",
+   "label": "Consolidated Trip Ticketing Shifts"
+  },
+  {
+   "fieldname": "shifts",
+   "fieldtype": "Table",
+   "label": "Ticketing Shifts",
+   "options": "Conductor Settlement Trip"
+  },
+  {
+   "fieldname": "rev_sec",
+   "fieldtype": "Section Break",
+   "label": "Ticket Revenue & Payment Modes"
+  },
+  {
+   "default": "0",
+   "fieldname": "gross_ticket_revenue",
+   "fieldtype": "Currency",
+   "label": "Gross Ticket Revenue",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "discounts_total",
+   "fieldtype": "Currency",
+   "label": "Discounts",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "refunds_total",
+   "fieldtype": "Currency",
+   "label": "Refunds",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "net_ticket_revenue",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Net Ticket Revenue",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_rev2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "expected_cash_collections",
+   "fieldtype": "Currency",
+   "label": "Expected Cash Collections",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "expected_electronic_collections",
+   "fieldtype": "Currency",
+   "label": "Expected Electronic Collections",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "credit_sales",
+   "fieldtype": "Currency",
+   "label": "Credit Account Sales",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cash_sec",
+   "fieldtype": "Section Break",
+   "label": "Cash Reconciliation & Remittance"
+  },
+  {
+   "default": "0",
+   "fieldname": "opening_cash_float",
+   "fieldtype": "Currency",
+   "label": "Opening Cash Float",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "approved_cash_expenses",
+   "fieldtype": "Currency",
+   "label": "Approved Cash Expenses",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "interim_cash_remittances",
+   "fieldtype": "Currency",
+   "label": "Interim Cash Remittances",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "expected_cash_remittance",
+   "fieldtype": "Currency",
+   "label": "Expected Cash Remittance",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_cash2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "actual_cash_counted",
+   "fieldtype": "Currency",
+   "label": "Actual Cash Counted",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "actual_cash_remitted",
+   "fieldtype": "Currency",
+   "label": "Actual Cash Remitted",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "cash_shortage",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Cash Shortage",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "cash_overage",
+   "fieldtype": "Currency",
+   "label": "Cash Overage",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "disc_sec",
+   "fieldtype": "Section Break",
+   "label": "Discrepancy & Accounting"
+  },
+  {
+   "default": "None",
+   "fieldname": "discrepancy_status",
+   "fieldtype": "Select",
+   "label": "Discrepancy Status",
+   "options": "None\nPending Review\nApproved Recovery\nApproved Write-Off\nResolved"
+  },
+  {
+   "fieldname": "discrepancy_notes",
+   "fieldtype": "Small Text",
+   "label": "Discrepancy Explanation / Evidence"
+  },
+  {
+   "fieldname": "col_fin",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "remittance_journal_entry",
+   "fieldtype": "Link",
+   "label": "Remittance Journal Entry",
+   "options": "Journal Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "consolidated_sales_invoice",
+   "fieldtype": "Link",
+   "label": "Consolidated Sales Invoice (Non-POS)",
+   "options": "Sales Invoice",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 22:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Conductor Daily Settlement",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Passenger Transport Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Conductor",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Settlement Approver",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Accountant",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Cashier",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

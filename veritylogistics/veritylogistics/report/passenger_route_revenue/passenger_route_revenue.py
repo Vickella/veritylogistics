@@ -1,5 +1,6 @@
 import frappe
 from frappe import _
+from veritylogistics.services.permission_service import get_report_company_clause
 
 
 def execute(filters=None):
@@ -11,7 +12,8 @@ def execute(filters=None):
         {"label": _("Gross Revenue"), "fieldname": "revenue", "fieldtype": "Currency", "width": 130},
     ]
 
-    company_cond = "AND company = %(company)s" if filters.get("company") else ""
+    company_cond_pb, params = get_report_company_clause(filters, table_alias="pb")
+    company_cond, _p = get_report_company_clause(filters)
     ticket_rows = frappe.db.sql(
         f"""
         SELECT COALESCE(t.route, 'Unassigned') AS route,
@@ -20,10 +22,10 @@ def execute(filters=None):
                COALESCE(SUM(pb.net_amount), 0) AS revenue
         FROM `tabPassenger Booking` pb
         LEFT JOIN `tabLogistics Trip` t ON t.name = pb.trip
-        WHERE pb.status IN ('Confirmed', 'Boarded') {company_cond.replace('company', 'pb.company')}
+        WHERE pb.status IN ('Confirmed', 'Boarded') {company_cond_pb}
         GROUP BY t.route
         """,
-        filters,
+        params,
         as_dict=True,
     )
     commuter_rows = frappe.db.sql(
@@ -36,7 +38,7 @@ def execute(filters=None):
         WHERE 1=1 {company_cond}
         GROUP BY route
         """,
-        filters,
+        params,
         as_dict=True,
     )
     return columns, ticket_rows + commuter_rows

@@ -1,0 +1,350 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 22:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "branch",
+  "shift_date",
+  "trip",
+  "vehicle",
+  "route",
+  "col_1",
+  "conductor",
+  "conductor_user",
+  "pos_opening_shift",
+  "status",
+  "opened_at",
+  "closed_at",
+  "closed_by",
+  "closure_reason",
+  "cap_sec",
+  "seating_capacity",
+  "tickets_sold",
+  "remaining_capacity",
+  "col_rev",
+  "currency",
+  "gross_ticket_revenue",
+  "discounts_total",
+  "refunds_total",
+  "net_ticket_revenue",
+  "pay_sec",
+  "cash_sales",
+  "mobile_money_sales",
+  "card_sales",
+  "col_pay2",
+  "bank_transfer_sales",
+  "prepaid_sales",
+  "credit_sales",
+  "electronic_sales",
+  "conductor_settlement"
+ ],
+ "fields": [
+  {
+   "default": "VL-TTS-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "VL-TTS-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch"
+  },
+  {
+   "default": "Today",
+   "fieldname": "shift_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Shift Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "trip",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Logistics Trip",
+   "options": "Logistics Trip",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "trip.vehicle",
+   "fieldname": "vehicle",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Vehicle",
+   "options": "Vehicle",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "trip.route",
+   "fieldname": "route",
+   "fieldtype": "Link",
+   "label": "Route",
+   "options": "Logistics Route",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "conductor",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Conductor",
+   "options": "Driver",
+   "reqd": 1
+  },
+  {
+   "fieldname": "conductor_user",
+   "fieldtype": "Link",
+   "label": "Conductor User",
+   "options": "User"
+  },
+  {
+   "fieldname": "pos_opening_shift",
+   "fieldtype": "Data",
+   "label": "VerityPOS Opening Shift"
+  },
+  {
+   "default": "Open",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Shift Status",
+   "options": "Open\nSold Out / Auto Closed\nManually Closed\nSettled\nCancelled"
+  },
+  {
+   "default": "Now",
+   "fieldname": "opened_at",
+   "fieldtype": "Datetime",
+   "label": "Opened At"
+  },
+  {
+   "fieldname": "closed_at",
+   "fieldtype": "Datetime",
+   "label": "Closed At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "closed_by",
+   "fieldtype": "Link",
+   "label": "Closed By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "closure_reason",
+   "fieldtype": "Small Text",
+   "label": "Closure Reason"
+  },
+  {
+   "fieldname": "cap_sec",
+   "fieldtype": "Section Break",
+   "label": "Capacity & Revenue Summary"
+  },
+  {
+   "default": "0",
+   "fieldname": "seating_capacity",
+   "fieldtype": "Int",
+   "label": "Seating Capacity",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "tickets_sold",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Tickets / Places Sold",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "remaining_capacity",
+   "fieldtype": "Int",
+   "label": "Remaining Capacity",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_rev",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "gross_ticket_revenue",
+   "fieldtype": "Currency",
+   "label": "Gross Ticket Revenue",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "discounts_total",
+   "fieldtype": "Currency",
+   "label": "Discounts",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "refunds_total",
+   "fieldtype": "Currency",
+   "label": "Refunds",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "net_ticket_revenue",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Net Ticket Revenue",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pay_sec",
+   "fieldtype": "Section Break",
+   "label": "Payment Mode Breakdown"
+  },
+  {
+   "default": "0",
+   "fieldname": "cash_sales",
+   "fieldtype": "Currency",
+   "label": "Cash Sales",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "mobile_money_sales",
+   "fieldtype": "Currency",
+   "label": "Mobile Money Sales",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "card_sales",
+   "fieldtype": "Currency",
+   "label": "Card Sales",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_pay2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "bank_transfer_sales",
+   "fieldtype": "Currency",
+   "label": "Bank Transfer Sales",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "prepaid_sales",
+   "fieldtype": "Currency",
+   "label": "Prepaid / Online Sales",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "credit_sales",
+   "fieldtype": "Currency",
+   "label": "Credit Account Sales",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "electronic_sales",
+   "fieldtype": "Currency",
+   "label": "Total Electronic Collections",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "conductor_settlement",
+   "fieldtype": "Link",
+   "label": "Conductor Daily Settlement",
+   "options": "Conductor Daily Settlement",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 22:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Trip Ticketing Shift",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Passenger Transport Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Conductor",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Ticketing Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Accountant"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -133,9 +133,39 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Passenger Transport",
-   "link_count": 3,
+   "link_count": 7,
    "onboard": 0,
    "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Passenger Ticketing (VerityPOS)",
+   "link_count": 0,
+   "link_to": "passenger-ticketing",
+   "link_type": "Page",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Trip Ticketing Shift",
+   "link_count": 0,
+   "link_to": "Trip Ticketing Shift",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Conductor Daily Settlement",
+   "link_count": 0,
+   "link_to": "Conductor Daily Settlement",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
   },
   {
    "hidden": 0,
@@ -159,11 +189,21 @@
   },
   {
    "hidden": 0,
-   "is_query_report": 0,
-   "label": "Commuter Daily Shift",
+   "is_query_report": 1,
+   "label": "Conductor Daily Collections",
    "link_count": 0,
-   "link_to": "Commuter Daily Shift",
-   "link_type": "DocType",
+   "link_to": "Conductor Daily Collections",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Passenger Trip Register",
+   "link_count": 0,
+   "link_to": "Passenger Trip Register",
+   "link_type": "Report",
    "onboard": 0,
    "type": "Link"
   },

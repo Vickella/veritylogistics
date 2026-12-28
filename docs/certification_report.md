@@ -1,28 +1,24 @@
-# VerityLogistics Production Readiness & Test Report
+# VerityLogistics Phase II Production Readiness & Test Report
 
-**Release Version**: `1.0.0`
-**Target Platform**: Frappe Framework `15.111.1` / ERPNext `15.111.0`
-**Test Site**: `logistics-test.local` (clean Frappe v15 + ERPNext v15 site)
+**Release Version**: `1.1.0`
+**Target Platform**: Frappe Framework `15.111.1` / ERPNext `15.111.0` (with optional `pos_next` VerityPOS integration)
+**Test Site**: `logistics-test.local`
 
-## 1. Installation, Migration & Asset Build
-- `bench new-site logistics-test.local` + `install-app erpnext` + `install-app veritylogistics`: **PASSED**
-- `bench --site logistics-test.local migrate` (repeat migration safety, zero orphaned DocTypes): **PASSED**
-- `bench build --app veritylogistics` (esbuild production bundle): **PASSED** (`5.134s`)
+## 1. Installation, Migration & Build
+- `bench --site logistics-test.local migrate` (Phase I `1.0.0` -> Phase II `1.1.0`): **PASSED** (zero orphaned DocTypes)
+- `bench build --app veritylogistics` (esbuild production bundle): **PASSED** (`8.557s`)
 
-## 2. Automated Test Suite (`veritylogistics.tests.test_veritylogistics`)
-Command: `bench --site logistics-test.local run-tests --module veritylogistics.tests.test_veritylogistics`
-Result: **6 / 6 PASSED (`74.337s`, `OK`)**
-- `test_01_rate_engine_and_uom_conversion`: Unit conversions (`Kilogram -> Tonne`) and freight rate calculation (`30t @ USD 85 + USD 100 = USD 2,650`).
-- `test_02_scenario_a_owned_truck_e2e_and_reconciliation`: Owned truck booking, trip assignment/dispatch, Driver Advance disbursement & settlement (`USD 300` paid, `USD 120` expenses, `USD 180` returned), Fuel Log, Proof of Delivery, idempotent Sales Invoice (`USD 2,650`), Trip closure (`contribution_margin = USD 2,230`).
-- `test_03_scenario_b_shared_truck_cost_allocation`: Shared truck transporting two customer loads (`10t` & `20t`), weight-based shared cost allocation (`USD 100` + `USD 200` = `USD 300` exact reconciliation).
-- `test_04_scenario_c_subcontracted_transport_and_no_asset`: External transporter assignment, blocking Fixed Asset linkage on external vehicles, Purchase Invoice (`USD 2,200`) & margin (`USD 800`).
-- `test_05_scenario_d_and_e_passenger_seat_lock_and_commuter_shift`: Passenger seat double-booking prevention, ticket refund, and Commuter Daily Shift variance (`-5.0`) & consolidated Sales Invoice (`USD 195`).
-- `test_06_scenario_f_g_h_i_j_controls_and_reversals`: Multi-company feature isolation (server-side block on disabled Passenger Transport), internal fleet billing block, maintenance unavailability & restoration, expired mandatory compliance dispatch block, and Sales Invoice cancellation restoring `Load.billing_status = Not Billed`.
+## 2. Automated Test Suite (`bench --site logistics-test.local run-tests --app veritylogistics`)
+Result: **9 / 9 PASSED (`171.799s`, `OK`)**
+- Phase I Freight, Shared Cost Allocation, Subcontracting, Seat Locking, Commuter Shift, Maintenance, Compliance, Multi-Company & Reversal tests (`test_veritylogistics.py`): **6 / 6 PASSED**
+- Phase II Passenger, VerityPOS, Capacity Closure, Conductor Settlement GL Reconciliation & Driver Advance Controls (`test_phase2_passenger_veritypos_and_settlement.py`): **3 / 3 PASSED**
+  - `test_01_commuter_18_seat_auto_close_and_multiple_trips`: Verified 18-seat capacity lock, partial-overage rejection, auto-close at 18/18 without prematurely completing physical trip, 19th ticket rejection, and zero Stock Ledger entries for non-stock passenger fare item.
+  - `test_02_worked_conductor_settlement_cash_shortage_and_gl_reconciliation`: Verified USD 85 ticket revenue (USD 65 cash, USD 20 mobile money), USD 5 approved cash expense, USD 57 actual remittance -> USD 60 expected remittance, USD 3 cash shortage, and balanced `GL Entry` (`debit == credit == 65.0`).
+  - `test_03_scheduled_bus_shared_capacity_and_driver_advance_controls`: Verified 60-seat shared capacity (10 advance + 50 POS), unapproved Driver Advance payment block, and prohibition of Cash/Bank accounts as `driver_advance_account`.
 
-## 3. Live HTTP, Workspace & Report Verification (`http://127.0.0.1:8011`)
-- `VerityLogistics` present in Desk workspace sidebar (`get_workspace_sidebar_items`): **PASSED**
-- HTTP `200` on all 8 core Desk routes (`/app/veritylogistics`, `/app/freight-booking`, `/app/transport-load`, `/app/logistics-trip`, `/app/vehicle`, `/app/fuel-log`, `/app/driver-advance`, `/app/logistics-settings`): **PASSED**
-- All 8 Script Reports executed via `frappe.desk.query_report.run`: **PASSED**
+## 3. Live HTTP Routes & All 12 Script Reports (`http://127.0.0.1:8012`)
+- HTTP `200` on `/app/veritylogistics`, `/app/passenger-ticketing`, `/app/trip-ticketing-shift`, `/app/conductor-daily-settlement`, `/app/logistics-company-settings`: **PASSED**
+- All 12 Script Reports executed cleanly via `frappe.desk.query_report.run`: **PASSED**
 
 ## 4. Known Environment Limitation
-- Playwright headless Chromium in WSL1 hung on CDP DOM/screenshot IPC after login; visual UI screenshot verification should be re-run in a native Linux/WSL2 or Windows browser session before final go-live.
+- Playwright headless Chromium in WSL1 hung on CDP DOM/screenshot IPC after login; visual browser screenshot UAT should be run in a native Linux/WSL2 or Windows browser session before final go-live.

@@ -1,5 +1,6 @@
 import frappe
 from frappe import _
+from veritylogistics.services.permission_service import get_report_company_clause
 
 
 def execute(filters=None):
@@ -23,9 +24,8 @@ def execute(filters=None):
 
     conditions = ["docstatus < 2"]
     values = {}
-    if filters.get("company"):
-        conditions.append("company = %(company)s")
-        values["company"] = filters["company"]
+    comp_clause, comp_vals = get_report_company_clause(filters)
+    values.update(comp_vals)
     if filters.get("vehicle"):
         conditions.append("vehicle = %(vehicle)s")
         values["vehicle"] = filters["vehicle"]
@@ -36,7 +36,7 @@ def execute(filters=None):
         conditions.append("DATE(planned_departure) <= %(to_date)s")
         values["to_date"] = filters["to_date"]
 
-    where_clause = " AND ".join(conditions)
+    where_clause = " AND ".join(conditions) + " " + comp_clause
     data = frappe.db.sql(
         f"""
         SELECT name, company, trip_type, vehicle, route, status,

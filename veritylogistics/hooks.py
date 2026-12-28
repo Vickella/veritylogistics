@@ -57,6 +57,8 @@ permission_query_conditions = {
     "Fleet Maintenance Job": "veritylogistics.services.permission_service.get_maintenance_permission_query",
     "Passenger Booking": "veritylogistics.services.permission_service.get_passenger_booking_permission_query",
     "Commuter Daily Shift": "veritylogistics.services.permission_service.get_commuter_shift_permission_query",
+    "Trip Ticketing Shift": "veritylogistics.services.permission_service.get_ticketing_shift_permission_query",
+    "Conductor Daily Settlement": "veritylogistics.services.permission_service.get_conductor_settlement_permission_query",
 }
 
 has_permission = {

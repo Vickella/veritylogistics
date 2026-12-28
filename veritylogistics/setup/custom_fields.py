@@ -253,6 +253,20 @@ def setup_custom_fields():
                 "insert_after": "availability_status",
             },
             {
+                "fieldname": "assigned_branch",
+                "label": "Assigned Branch",
+                "fieldtype": "Link",
+                "options": "Branch",
+                "insert_after": "assigned_vehicle",
+            },
+            {
+                "fieldname": "conductor_user",
+                "label": "Login User",
+                "fieldtype": "Link",
+                "options": "User",
+                "insert_after": "assigned_branch",
+            },
+            {
                 "fieldname": "vl_driver_col",
                 "fieldtype": "Column Break",
                 "insert_after": "assigned_vehicle",
@@ -394,6 +408,22 @@ def setup_custom_fields():
             "fieldtype": "Link",
             "options": "Vehicle",
             "insert_after": "logistics_booking",
+            "read_only": 1,
+        },
+        {
+            "fieldname": "trip_ticketing_shift",
+            "label": "Trip Ticketing Shift",
+            "fieldtype": "Link",
+            "options": "Trip Ticketing Shift",
+            "insert_after": "logistics_vehicle",
+            "read_only": 1,
+        },
+        {
+            "fieldname": "logistics_conductor",
+            "label": "Conductor",
+            "fieldtype": "Link",
+            "options": "Driver",
+            "insert_after": "trip_ticketing_shift",
             "read_only": 1,
         },
     ]

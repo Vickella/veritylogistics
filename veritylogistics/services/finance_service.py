@@ -25,6 +25,31 @@ def _get_or_create_service_item(item_code, item_name=None, is_stock_item=0):
     return name
 
 
+def _get_or_create_clearing_account(company, account_name_prefix, root_type="Asset", account_type=""):
+    """Find or create a non-Cash/non-Bank Current Asset clearing account for advances or conductor cash."""
+    abbr = frappe.get_cached_value("Company", company, "abbr")
+    target_name = f"{account_name_prefix} - {abbr}"
+    if frappe.db.exists("Account", target_name):
+        return target_name
+    parent = (
+        frappe.db.get_value("Account", {"company": company, "is_group": 1, "account_type": "Current Asset"}, "name")
+        or frappe.db.get_value("Account", {"company": company, "is_group": 1, "root_type": root_type}, "name")
+    )
+    if not parent:
+        return None
+    acc = frappe.get_doc({
+        "doctype": "Account",
+        "account_name": account_name_prefix,
+        "company": company,
+        "parent_account": parent,
+        "root_type": root_type,
+        "account_type": account_type,
+        "is_group": 0,
+    })
+    acc.insert(ignore_permissions=True)
+    return acc.name
+
+
 def _get_company_accounts(company):
     """Fetch default accounts from Logistics Company Settings or Company defaults."""
     settings = get_logistics_settings(company)
@@ -34,6 +59,10 @@ def _get_company_accounts(company):
         or comp_doc.cost_center
         or frappe.db.get_value("Cost Center", {"company": company, "is_group": 0}, "name")
     )
+    advance_acc = settings.get("driver_advance_account") or _get_or_create_clearing_account(company, "Driver Advances")
+    conductor_acc = settings.get("conductor_cash_clearing_account") or _get_or_create_clearing_account(company, "Conductor Cash Clearing")
+    shortage_acc = settings.get("cash_shortage_account") or settings.get("default_expense_account") or comp_doc.default_expense_account
+
     return frappe._dict({
         "income_account": settings.get("default_income_account") or comp_doc.default_income_account,
         "passenger_income_account": settings.get("passenger_income_account") or settings.get("default_income_account") or comp_doc.default_income_account,
@@ -41,7 +70,9 @@ def _get_company_accounts(company):
         "expense_account": settings.get("default_expense_account") or comp_doc.default_expense_account,
         "fuel_expense_account": settings.get("fuel_expense_account") or settings.get("default_expense_account") or comp_doc.default_expense_account,
         "subcontractor_expense_account": settings.get("subcontractor_expense_account") or settings.get("default_expense_account") or comp_doc.default_expense_account,
-        "advance_clearing_account": settings.get("driver_advance_account") or comp_doc.default_cash_account or comp_doc.default_bank_account,
+        "advance_clearing_account": advance_acc,
+        "conductor_cash_clearing_account": conductor_acc,
+        "cash_shortage_account": shortage_acc,
         "cash_account": settings.get("default_cash_account") or comp_doc.default_cash_account,
         "bank_account": settings.get("default_bank_account") or comp_doc.default_bank_account,
         "cost_center": cost_center,
@@ -214,7 +245,11 @@ def create_driver_advance_journal(advance_name):
     advance_account = adv.advance_account or accounts.advance_clearing_account
 
     if not credit_account or not advance_account:
-        frappe.throw(_("Payment Account and Advance Clearing Account are required for Driver Advance."))
+        frappe.throw(_("Payment Account and Driver Advance Clearing Account are required for Driver Advance."))
+
+    adv_acc_type = frappe.db.get_value("Account", advance_account, "account_type")
+    if adv_acc_type in ("Cash", "Bank"):
+        frappe.throw(_("Driver Advance Clearing Account ({0}) cannot be a Cash or Bank account.").format(advance_account))
 
     amount = flt(adv.approved_amount or adv.requested_amount)
     if amount <= 0:
@@ -401,14 +436,75 @@ def on_purchase_invoice_cancel(doc, method=None):
             frappe.db.set_value("Logistics Trip", doc.logistics_trip, "subcontractor_purchase_invoice", None)
 
 
+def post_conductor_settlement_journal(settlement_name):
+    """Post balanced Journal Entry for Conductor Daily Settlement cash remittance, expenses, and shortages."""
+    stl = frappe.get_doc("Conductor Daily Settlement", settlement_name)
+    if stl.remittance_journal_entry and frappe.db.exists("Journal Entry", stl.remittance_journal_entry):
+        if frappe.db.get_value("Journal Entry", stl.remittance_journal_entry, "docstatus") != 2:
+            return stl.remittance_journal_entry
+
+    accounts = _get_company_accounts(stl.company)
+    cash_acc = accounts.cash_account or accounts.bank_account
+    clearing_acc = accounts.conductor_cash_clearing_account
+    shortage_acc = accounts.cash_shortage_account or accounts.expense_account
+    exp_acc = accounts.expense_account
+
+    total_expected_cash = flt(flt(stl.opening_cash_float) + flt(stl.expected_cash_collections) - flt(stl.interim_cash_remittances), 2)
+    actual_remitted = flt(stl.actual_cash_remitted, 2)
+    approved_exp = flt(stl.approved_cash_expenses, 2)
+    shortage = flt(stl.cash_shortage, 2)
+    overage = flt(stl.cash_overage, 2)
+
+    entries = []
+    if actual_remitted > 0:
+        entries.append({"account": cash_acc, "debit_in_account_currency": actual_remitted, "cost_center": accounts.cost_center})
+    if approved_exp > 0:
+        entries.append({"account": exp_acc, "debit_in_account_currency": approved_exp, "cost_center": accounts.cost_center})
+    if shortage > 0:
+        entries.append({"account": shortage_acc, "debit_in_account_currency": shortage, "cost_center": accounts.cost_center})
+    if total_expected_cash > 0:
+        entries.append({"account": clearing_acc, "credit_in_account_currency": total_expected_cash, "cost_center": accounts.cost_center})
+    if overage > 0:
+        entries.append({"account": accounts.passenger_income_account, "credit_in_account_currency": overage, "cost_center": accounts.cost_center})
+
+    if not entries:
+        return None
+
+    je = frappe.get_doc({
+        "doctype": "Journal Entry",
+        "voucher_type": "Journal Entry",
+        "company": stl.company,
+        "posting_date": stl.settlement_date or nowdate(),
+        "user_remark": f"Conductor Daily Settlement {stl.name} ({stl.conductor_name or stl.conductor})",
+        "accounts": entries,
+    })
+    je.insert(ignore_permissions=True)
+    je.submit()
+    frappe.db.set_value("Conductor Daily Settlement", stl.name, {
+        "remittance_journal_entry": je.name,
+        "status": "Settled",
+    })
+    return je.name
+
+
 def on_payment_entry_submit(doc, method=None):
-    """Placeholder for Payment Entry sync."""
-    pass
+    """Sync linked Driver Advance or Passenger Booking payment status on Payment Entry submit."""
+    for ref in doc.get("references") or []:
+        if ref.reference_doctype == "Sales Invoice" and ref.reference_name:
+            pb_list = frappe.get_all("Passenger Booking", filters={"sales_invoice": ref.reference_name, "payment_status": "Unpaid"}, pluck="name")
+            for pb_name in pb_list:
+                frappe.db.set_value("Passenger Booking", pb_name, "payment_status", "Paid")
 
 
 def on_payment_entry_cancel(doc, method=None):
-    """Placeholder for Payment Entry reversal sync."""
-    pass
+    """Restore Passenger Booking payment status if linked Sales Invoice Payment Entry is cancelled."""
+    for ref in doc.get("references") or []:
+        if ref.reference_doctype == "Sales Invoice" and ref.reference_name:
+            outstanding = flt(frappe.db.get_value("Sales Invoice", ref.reference_name, "outstanding_amount"))
+            if outstanding > 0:
+                pb_list = frappe.get_all("Passenger Booking", filters={"sales_invoice": ref.reference_name, "payment_status": "Paid"}, pluck="name")
+                for pb_name in pb_list:
+                    frappe.db.set_value("Passenger Booking", pb_name, "payment_status", "Unpaid")
 
 
 def on_stock_entry_submit(doc, method=None):

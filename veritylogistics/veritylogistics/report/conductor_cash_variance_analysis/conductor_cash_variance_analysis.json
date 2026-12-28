@@ -1,0 +1,22 @@
+{
+ "add_total_row": 1,
+ "columns": [],
+ "creation": "2026-12-28 22:00:00.000000",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "is_standard": "Yes",
+ "module": "VerityLogistics",
+ "name": "Conductor Cash Variance Analysis",
+ "owner": "Administrator",
+ "ref_doctype": "Conductor Daily Settlement",
+ "report_name": "Conductor Cash Variance Analysis",
+ "report_type": "Script Report",
+ "roles": [
+  {"role": "System Manager"},
+  {"role": "Logistics Manager"},
+  {"role": "Passenger Transport Manager"},
+  {"role": "Transport Accountant"},
+  {"role": "Auditor"}
+ ]
+}

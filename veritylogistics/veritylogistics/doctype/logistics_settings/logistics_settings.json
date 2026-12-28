@@ -19,11 +19,15 @@
   "require_pre_trip_inspection",
   "features_tab",
   "enable_freight_transport",
+  "enable_scheduled_passenger",
+  "enable_commuter_transport",
+  "enable_charter_transport",
   "enable_passenger_transport",
   "enable_fleet_management",
   "enable_subcontracted_transport",
   "enable_internal_transport",
   "enable_passenger_ticketing",
+  "enable_veritypos_ticketing",
   "enable_seat_reservations",
   "col_feat",
   "enable_trailer_management",
@@ -141,8 +145,27 @@
   },
   {
    "default": "1",
+   "fieldname": "enable_scheduled_passenger",
+   "fieldtype": "Check",
+   "label": "Scheduled Passenger Transportation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_commuter_transport",
+   "fieldtype": "Check",
+   "label": "Commuter Bus Transportation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_charter_transport",
+   "fieldtype": "Check",
+   "label": "Charter and Institutional Transportation"
+  },
+  {
+   "default": "1",
    "fieldname": "enable_passenger_transport",
    "fieldtype": "Check",
+   "hidden": 1,
    "label": "Passenger Transportation"
   },
   {
@@ -168,6 +191,12 @@
    "fieldname": "enable_passenger_ticketing",
    "fieldtype": "Check",
    "label": "Passenger Ticketing"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_veritypos_ticketing",
+   "fieldtype": "Check",
+   "label": "Enable VerityPOS Passenger Ticketing"
   },
   {
    "default": "1",

@@ -1,6 +1,7 @@
 import frappe
 from frappe import _
 from frappe.utils import date_diff, nowdate
+from veritylogistics.services.permission_service import get_report_company_clause
 
 
 def execute(filters=None):
@@ -16,7 +17,7 @@ def execute(filters=None):
         {"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 110},
     ]
 
-    company_cond = "AND company = %(company)s" if filters.get("company") else ""
+    company_cond, params = get_report_company_clause(filters)
     data = frappe.db.sql(
         f"""
         SELECT name, document_title, document_type, vehicle, driver, expiry_date, status
@@ -24,7 +25,7 @@ def execute(filters=None):
         WHERE status != 'Cancelled' {company_cond}
         ORDER BY expiry_date ASC
         """,
-        filters,
+        params,
         as_dict=True,
     )
     today = nowdate()

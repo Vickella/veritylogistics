@@ -20,6 +20,18 @@ class LogisticsTrip(Document):
                 frappe.db.get_value("Logistics Route", self.route, "planned_distance_km")
             )
 
+        if self.trip_type in ("Passenger Scheduled", "Passenger Charter", "Commuter"):
+            if not int(self.seating_capacity or 0) and self.passenger_schedule:
+                self.seating_capacity = int(frappe.db.get_value("Passenger Schedule", self.passenger_schedule, "seating_capacity") or 0)
+            if not int(self.seating_capacity or 0) and self.vehicle:
+                self.seating_capacity = int(frappe.db.get_value("Vehicle", self.vehicle, "seating_capacity") or 0)
+            if not flt(self.default_fare) and self.passenger_schedule:
+                sched = frappe.get_cached_doc("Passenger Schedule", self.passenger_schedule)
+                if sched.fare_rules:
+                    self.default_fare = flt(sched.fare_rules[0].adult_fare)
+            self.available_capacity = max(0, int(self.seating_capacity or 0) - int(self.tickets_sold or 0))
+            self.expected_ticket_revenue = flt(int(self.seating_capacity or 0) * flt(self.default_fare), 2)
+
         if flt(self.end_odometer) > 0 and flt(self.start_odometer) > 0:
             if flt(self.end_odometer) < flt(self.start_odometer):
                 frappe.throw(_("End Odometer cannot be less than Start Odometer."))
@@ -123,16 +135,25 @@ class LogisticsTrip(Document):
                     total_weight += flt(ld.net_weight)
                     total_rev += flt(ld.total_amount)
 
-        if self.trip_type in ("Passenger Scheduled", "Passenger Charter") and frappe.db.exists("DocType", "Passenger Booking"):
-            pax_rev = frappe.db.sql(
+        if self.trip_type in ("Passenger Scheduled", "Passenger Charter", "Commuter") and frappe.db.exists("DocType", "Passenger Booking"):
+            pax_rows = frappe.db.sql(
                 """
-                SELECT COALESCE(SUM(net_amount), 0)
+                SELECT COALESCE(SUM(net_amount), 0),
+                       COALESCE(SUM(COALESCE(passenger_count, 1)), 0),
+                       COALESCE(SUM(CASE WHEN is_advance_booking = 1 THEN COALESCE(passenger_count, 1) ELSE 0 END), 0),
+                       COALESCE(SUM(CASE WHEN boarded = 1 THEN COALESCE(passenger_count, 1) ELSE 0 END), 0)
                 FROM `tabPassenger Booking`
                 WHERE trip = %s AND status IN ('Confirmed', 'Boarded')
                 """,
                 self.name,
-            )[0][0]
-            total_rev += flt(pax_rev)
+            )[0]
+            pax_rev = flt(pax_rows[0])
+            self.tickets_sold = int(pax_rows[1] or 0)
+            self.seats_reserved = int(pax_rows[2] or 0)
+            self.passengers_boarded = int(pax_rows[3] or 0)
+            self.available_capacity = max(0, int(self.seating_capacity or 0) - self.tickets_sold)
+            self.actual_ticket_sales = pax_rev
+            total_rev += pax_rev
 
         self.total_load_weight = flt(total_weight, 3)
         self.total_revenue = flt(total_rev, 2)
@@ -276,8 +297,38 @@ class LogisticsTrip(Document):
 
         self.actual_arrival = self.actual_arrival or now_datetime()
         self.status = "Completed"
+        if self.trip_type in ("Passenger Scheduled", "Passenger Charter", "Commuter"):
+            self.passenger_trip_status = "Completed"
         self.save(ignore_permissions=True)
         return "Completed"
+
+    @frappe.whitelist()
+    def open_ticketing_shift(self, conductor=None, pos_opening_shift=None):
+        """Open a Trip Ticketing Shift for this passenger trip."""
+        if self.trip_type not in ("Passenger Scheduled", "Passenger Charter", "Commuter"):
+            frappe.throw(_("Ticketing shifts are only applicable to passenger trips."))
+        if self.active_ticketing_shift and frappe.db.get_value("Trip Ticketing Shift", self.active_ticketing_shift, "status") == "Open":
+            return self.active_ticketing_shift
+        cond = conductor or self.conductor
+        if not cond:
+            frappe.throw(_("Conductor is required to open a Trip Ticketing Shift."))
+        shift = frappe.get_doc({
+            "doctype": "Trip Ticketing Shift",
+            "company": self.company,
+            "branch": self.branch,
+            "trip": self.name,
+            "vehicle": self.vehicle,
+            "route": self.route,
+            "conductor": cond,
+            "pos_opening_shift": pos_opening_shift,
+            "currency": self.currency or "USD",
+            "seating_capacity": self.seating_capacity,
+            "status": "Open",
+        })
+        shift.insert(ignore_permissions=True)
+        self.db_set("active_ticketing_shift", shift.name)
+        self.db_set("ticketing_status", "Open for Ticket Sales")
+        return shift.name
 
     @frappe.whitelist()
     def generate_subcontractor_invoice(self, submit=False):

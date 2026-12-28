@@ -66,7 +66,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Payment Source",
-   "options": "Driver Advance\nCompany Cash\nCompany Bank\nCredit Purchase\nEmployee Reimbursement\nExternal Transporter"
+   "options": "Driver Advance\nConductor Collections\nCompany Cash\nCompany Bank\nCredit Purchase\nEmployee Reimbursement\nExternal Transporter"
   },
   {
    "fieldname": "amount",

@@ -1,5 +1,6 @@
 import frappe
 from frappe import _
+from veritylogistics.services.permission_service import get_report_company_clause
 
 
 def execute(filters=None):
@@ -13,7 +14,7 @@ def execute(filters=None):
         {"label": _("Contribution Margin"), "fieldname": "contribution", "fieldtype": "Currency", "width": 140},
     ]
 
-    company_cond = "AND company = %(company)s" if filters.get("company") else ""
+    company_cond, params = get_report_company_clause(filters)
     data = frappe.db.sql(
         f"""
         SELECT
@@ -28,7 +29,7 @@ def execute(filters=None):
         GROUP BY customer
         ORDER BY total_revenue DESC
         """,
-        filters,
+        params,
         as_dict=True,
     )
     return columns, data

@@ -7,7 +7,7 @@ from veritylogistics.services.finance_service import (
     create_driver_advance_journal,
     settle_driver_advance_journal,
 )
-from veritylogistics.services.settings_service import validate_feature_enabled
+from veritylogistics.services.settings_service import get_logistics_settings, validate_feature_enabled
 
 
 class DriverAdvance(Document):
@@ -26,6 +26,9 @@ class DriverAdvance(Document):
 
     @frappe.whitelist()
     def pay_advance(self):
+        settings = get_logistics_settings(self.company)
+        if settings.get("enable_expense_approvals", 1) and self.status != "Approved":
+            frappe.throw(_("Driver Advance must be Approved before payment."))
         if self.status not in ("Approved", "Requested", "Draft"):
             frappe.throw(_("Advance cannot be paid from status {0}.").format(self.status))
         je = create_driver_advance_journal(self.name)

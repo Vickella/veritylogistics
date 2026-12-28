@@ -86,7 +86,15 @@ def _ensure_logistics_company_settings(company, **kwargs):
     doc.subcontractor_expense_account = doc.subcontractor_expense_account or doc.default_expense_account
     doc.default_cash_account = doc.default_cash_account or _get_account(company, account_type="Cash")
     doc.default_bank_account = doc.default_bank_account or _get_account(company, account_type="Bank")
-    doc.driver_advance_account = doc.default_cash_account or doc.default_bank_account
+    from veritylogistics.services.finance_service import _get_or_create_clearing_account
+    doc.driver_advance_account = _get_or_create_clearing_account(company, "Driver Advances")
+    doc.conductor_cash_clearing_account = _get_or_create_clearing_account(company, "Conductor Cash Clearing")
+    pax_default = kwargs.get("enable_passenger_transport", 1)
+    doc.enable_freight_transport = kwargs.get("enable_freight_transport", 1)
+    doc.enable_scheduled_passenger = kwargs.get("enable_scheduled_passenger", pax_default)
+    doc.enable_commuter_transport = kwargs.get("enable_commuter_transport", pax_default)
+    doc.enable_charter_transport = kwargs.get("enable_charter_transport", pax_default)
+    doc.enable_subcontracted_transport = kwargs.get("enable_subcontracted_transport", 1)
     cc = frappe.db.get_value("Cost Center", {"company": company, "is_group": 0}, "name")
     if not cc:
         comp_doc = frappe.get_doc("Company", company)
