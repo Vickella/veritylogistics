@@ -1,30 +1,30 @@
-# VerityLogistics Phase III Commercial Readiness & Certification Report
+# VerityLogistics Phase IV Commercial Certification Report
 
-**Release Version**: `1.2.0`
-**Target Platform**: Frappe Framework `15.111.1` / ERPNext `15.111.0` (with optional `pos_next` VerityPOS integration)
-**Test Site**: `logistics-test.local`
+**Release Version**: `1.3.0`
+**Target Platform**: Frappe Framework `15.111.1` / ERPNext `15.111.0` (with optional `pos_next` VerityPOS)
+**Staging Site**: `logistics-test.local`
 
-## 1. Automated Test Suite Results
-- **Phase I Core & Freight (`test_veritylogistics`)**: **6 / 6 PASSED** (`test_01`–`test_06`)
-- **Phase II Passenger, VerityPOS & Settlement (`test_phase2_passenger_veritypos_and_settlement`)**: **3 / 3 PASSED** (`92.803s`, `OK`)
-- **Phase III Comprehensive (`test_phase3_comprehensive`)**: **5 / 5 PASSED** (verified capacity defect rejection, 5-trip 18-seat commuter `85/90` tickets & settlement, partial freight fulfilment & partial payment `Partly Paid` sync, zero-vehicle brokerage & charter invoicing, tyre lifecycle `15,000 km` & `0.04/km`, and VerityPOS misconfiguration error).
-- **Total Automated Tests**: **14 / 14 PASSED** (`0` failures, `0` skipped).
+## 1. Automated Test Suite Results (`19 / 19 PASSED`)
+- `test_veritylogistics` (Phase I Core & Freight): **6 / 6 PASSED**
+- `test_phase2_passenger_veritypos_and_settlement` (Phase II Passenger, POS & Settlement): **3 / 3 PASSED** (`92.803s`)
+- `test_phase3_comprehensive` (Phase III Capacity, 5-Trip Commuter, Partial Freight, Brokerage, Charter, Tyre): **5 / 5 PASSED**
+- `test_phase4_commercial_certification` (Phase IV Non-Admin Security, Fuel Stock Entry, `POS Opening Shift`, Multi-Threaded Concurrency, Performance): **5 / 5 PASSED** (`40.280s`)
 
 ## 2. Live HTTP & Report Verification (`http://127.0.0.1:8012`)
-- **11 / 11 Desk Routes (`200 OK`)**: `/app/veritylogistics`, `/app/freight-booking`, `/app/transport-load`, `/app/logistics-trip`, `/app/passenger-ticketing`, `/app/trip-ticketing-shift`, `/app/conductor-daily-settlement`, `/app/tyre`, `/app/tyre-movement-log`, `/app/fleet-maintenance-job`, `/app/logistics-company-settings`.
-- **16 / 16 Script Reports (`OK`)**: `Trip Profitability`, `Vehicle Profitability`, `Customer Profitability`, `Fuel Consumption Analysis`, `Delivered but Unbilled Loads`, `Outstanding Driver Advances`, `Expiring Compliance Documents`, `Passenger Route Revenue`, `Conductor Daily Collections`, `Conductor Cash Variance Analysis`, `Passenger Trip Register`, `Accounting Reconciliation`, `Transporter Profitability`, `Fleet Availability`, `Tyre Performance`, `Internal Vehicle Utilisation`.
+- **11 / 11 Desk Routes**: `200 OK`
+- **16 / 16 Script Reports**: `OK` (including upgraded `Accounting Reconciliation` across `Sales Invoice`, `Purchase Invoice`, `Journal Entry`, `Stock Entry`, and `GL Entry`)
 
-## 3. Business Model Certification Matrix
-| Operational Model | Backend & Accounting | Browser UAT |
-|---|---|---|
-| Freight Transportation | Verified (`test_02`, `test_03` Phase I & `test_03` Phase III) | Pending interactive Chrome UAT |
-| Scheduled Passenger | Verified (`test_05` Phase I, `test_03` Phase II, `test_01` Phase III) | Pending interactive Chrome UAT |
-| Commuter Transportation | Verified (5-trip `85`-ticket workflow & GL settlement) | Pending interactive Chrome UAT |
-| Charter Transportation | Verified (`test_04` Phase III) | Pending interactive Chrome UAT |
-| Subcontracted & Brokerage | Verified (`test_04` Phase I & `test_04` Phase III zero-vehicle brokerage) | Pending interactive Chrome UAT |
-| Internal Fleet Management | Verified (`test_06` Phase I & `Internal Vehicle Utilisation`) | Pending interactive Chrome UAT |
-| Hybrid & Multi-Company | Verified (`test_06` Phase I & `get_report_company_clause`) | Pending interactive Chrome UAT |
+## 3. Commercial Certification Matrix
+| Business Model | Backend & Accounting | Security & Concurrency | Interactive Browser UAT |
+|---|---|---|---|
+| Freight Transportation | Verified | Verified | Blocked by host Chrome CDP / WSL1 |
+| Scheduled Passenger | Verified | Verified | Blocked by host Chrome CDP / WSL1 |
+| Commuter Transportation | Verified (5-trip 85-ticket & GL) | Verified (multi-threaded lock) | Blocked by host Chrome CDP / WSL1 |
+| Charter Transportation | Verified | Verified | Blocked by host Chrome CDP / WSL1 |
+| Subcontracting & Brokerage | Verified (0 owned vehicles) | Verified | Blocked by host Chrome CDP / WSL1 |
+| Internal Fleet Management | Verified (no customer SI) | Verified | Blocked by host Chrome CDP / WSL1 |
+| Hybrid & Shared Fleet | Verified (multi-company & stock) | Verified (non-admin roles) | Blocked by host Chrome CDP / WSL1 |
 
-## 4. Genuine Environment Limitations & Final Determination
-- **Interactive Browser UAT**: `browser` subagent could not connect to Windows Chrome (`DevToolsActivePort` missing / remote debugging not enabled on host Chrome), and WSL1 headless Chromium hung on CDP IPC.
-- **Determination**: **Conditionally Ready (Backend, Financial & API Verified) — Not Yet Full Commercial UI Certified** until interactive browser UAT is executed on a host with Chrome remote debugging / WSL2 / native Linux.
+## 4. Overall Determination
+- **Backend, Financial Integration, Concurrency & Security**: **VERIFIED (19 / 19 tests passed)**
+- **Interactive Browser UAT**: **Pending** — Windows host Chrome did not expose `DevToolsActivePort` and WSL1 headless Chromium hung on CDP IPC (`login.png` rendered cleanly via headless Chrome CLI). Full commercial UI sign-off requires running the interactive browser UAT checklist on a host with Chrome remote debugging enabled (or WSL2 / native Linux).

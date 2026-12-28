@@ -2,6 +2,13 @@
 
 All notable changes to **VerityLogistics** will be documented in this file.
 
+## [1.3.0] - 2026-12-28 (Phase IV)
+
+### Added & Hardened
+- **Domain-Specific Workspaces**: Added `VerityLogistics Freight`, `VerityLogistics Passenger`, and `VerityLogistics Fleet` child workspaces with role- and company-adapted cards, shortcuts, and number cards.
+- **Expanded Accounting Reconciliation**: Upgraded `Accounting Reconciliation` report to reconcile `Sales Invoice`, `Purchase Invoice`, `Journal Entry`, and `Stock Entry` against `GL Entry` debit/credit totals and outstanding balances.
+- **Phase IV Certification Test Suite**: Added `test_phase4_commercial_certification.py` covering non-admin security (`Freight Dispatcher`, `Conductor` maker-checker & cross-company isolation), real `Stock Entry` fuel inventory & cancellation, `pos_next` `POS Opening Shift` integration, multi-threaded final-seat concurrency, and report performance.
+
 ## [1.2.0] - 2026-12-28 (Phase III)
 
 ### Added & Fixed
