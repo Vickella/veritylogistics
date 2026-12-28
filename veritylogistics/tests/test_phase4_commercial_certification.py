@@ -162,6 +162,7 @@ class TestPhase4CommercialCertification(FrappeTestCase):
             adj_acc = frappe.db.get_value("Account", {"company": self.co_freight, "root_type": "Expense", "is_group": 0}, "name")
             frappe.db.set_value("Company", self.co_freight, "stock_adjustment_account", adj_acc)
 
+        qty_before = flt(frappe.db.get_value("Bin", {"item_code": "VL-DIESEL-FUEL", "warehouse": wh}, "actual_qty"))
         se_in = frappe.get_doc({
             "doctype": "Stock Entry",
             "purpose": "Material Receipt",
@@ -188,7 +189,7 @@ class TestPhase4CommercialCertification(FrappeTestCase):
         se_out_name = fl.issue_from_company_tank()
         self.assertTrue(se_out_name)
         qty_after = frappe.db.get_value("Bin", {"item_code": "VL-DIESEL-FUEL", "warehouse": wh}, "actual_qty")
-        self.assertAlmostEqual(flt(qty_after), 800.0, places=2)
+        self.assertAlmostEqual(flt(qty_after), qty_before + 800.0, places=2)
 
         # Cancel Stock Entry -> Fuel Log reference cleared
         frappe.get_doc("Stock Entry", se_out_name).cancel()
