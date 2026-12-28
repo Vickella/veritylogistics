@@ -11,7 +11,7 @@
  "idx": 1,
  "indicator_color": "blue",
  "is_hidden": 0,
- "label": "VerityLogistics Freight",
+ "label": "Freight Transport",
  "links": [
   {"hidden": 0, "is_query_report": 0, "label": "Freight Workflow", "link_count": 4, "onboard": 0, "type": "Card Break"},
   {"hidden": 0, "is_query_report": 0, "label": "Freight Booking", "link_count": 0, "link_to": "Freight Booking", "link_type": "DocType", "onboard": 1, "type": "Link"},
@@ -28,10 +28,10 @@
   {"hidden": 0, "is_query_report": 1, "label": "Delivered but Unbilled Loads", "link_count": 0, "link_to": "Delivered but Unbilled Loads", "link_type": "Report", "onboard": 0, "type": "Link"},
   {"hidden": 0, "is_query_report": 1, "label": "Transporter Profitability", "link_count": 0, "link_to": "Transporter Profitability", "link_type": "Report", "onboard": 0, "type": "Link"}
  ],
- "modified": "2026-12-28 23:30:00.000000",
+ "modified": "2026-12-29 00:35:00.000000",
  "modified_by": "Administrator",
  "module": "VerityLogistics",
- "name": "VerityLogistics Freight",
+ "name": "Freight Transport",
  "number_cards": [
   {"label": "Available Vehicles", "number_card_name": "Available Vehicles"},
   {"label": "Active Bookings", "number_card_name": "Active Bookings"},
@@ -50,5 +50,5 @@
   {"color": "Green", "doc_view": "List", "label": "Dispatch Freight Trip", "link_to": "Logistics Trip", "type": "DocType"},
   {"color": "Cyan", "label": "Transporter Profitability", "link_to": "Transporter Profitability", "type": "Report"}
  ],
- "title": "VerityLogistics Freight"
+ "title": "Freight Transport"
 }

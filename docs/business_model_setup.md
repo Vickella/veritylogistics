@@ -30,6 +30,6 @@ Configure `default_income_account`, `passenger_income_account`, `brokerage_incom
 
 Feature flags are enforced server-side in document controllers and APIs, and reflected in the dedicated workspaces:
 - **VerityLogistics** (`/app/veritylogistics`)
-- **VerityLogistics Freight** (`/app/veritylogistics-freight`)
-- **VerityLogistics Passenger** (`/app/veritylogistics-passenger`)
-- **VerityLogistics Fleet** (`/app/veritylogistics-fleet`)
+- **Freight Transport** (`/app/freight-transport`)
+- **Passenger Transport** (`/app/passenger-transport`)
+- **Fleet Management** (`/app/fleet-management`)

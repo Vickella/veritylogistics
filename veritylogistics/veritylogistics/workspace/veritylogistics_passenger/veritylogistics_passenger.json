@@ -11,7 +11,7 @@
  "idx": 2,
  "indicator_color": "purple",
  "is_hidden": 0,
- "label": "VerityLogistics Passenger",
+ "label": "Passenger Transport",
  "links": [
   {"hidden": 0, "is_query_report": 0, "label": "Scheduled & Charter", "link_count": 4, "onboard": 0, "type": "Card Break"},
   {"hidden": 0, "is_query_report": 0, "label": "Passenger Schedule", "link_count": 0, "link_to": "Passenger Schedule", "link_type": "DocType", "onboard": 1, "type": "Link"},
@@ -28,10 +28,10 @@
   {"hidden": 0, "is_query_report": 1, "label": "Conductor Daily Collections", "link_count": 0, "link_to": "Conductor Daily Collections", "link_type": "Report", "onboard": 0, "type": "Link"},
   {"hidden": 0, "is_query_report": 1, "label": "Conductor Cash Variance Analysis", "link_count": 0, "link_to": "Conductor Cash Variance Analysis", "link_type": "Report", "onboard": 0, "type": "Link"}
  ],
- "modified": "2026-12-28 23:30:00.000000",
+ "modified": "2026-12-29 00:35:00.000000",
  "modified_by": "Administrator",
  "module": "VerityLogistics",
- "name": "VerityLogistics Passenger",
+ "name": "Passenger Transport",
  "number_cards": [],
  "owner": "Administrator",
  "parent_page": "VerityLogistics",
@@ -45,5 +45,5 @@
   {"color": "Green", "doc_view": "New", "label": "Conductor Settlement", "link_to": "Conductor Daily Settlement", "type": "DocType"},
   {"color": "Cyan", "label": "Passenger Route Revenue", "link_to": "Passenger Route Revenue", "type": "Report"}
  ],
- "title": "VerityLogistics Passenger"
+ "title": "Passenger Transport"
 }

@@ -2,7 +2,7 @@
 
 | Area | Implementation | Verification Status |
 | :--- | :--- | :--- |
-| **Operational Model Activation** | `Logistics Company Settings` (`Nature of Transport Operations`), server-side guards, 4 Workspaces (`VerityLogistics`, `VerityLogistics Freight`, `VerityLogistics Passenger`, `VerityLogistics Fleet`) | Automated tests + live HTTP `200 OK` |
+| **Operational Model Activation** | `Logistics Company Settings` (`Nature of Transport Operations`), server-side guards, 4 Workspaces (`VerityLogistics`, `Freight Transport`, `Passenger Transport`, `Fleet Management`) | Automated tests + live HTTP `200 OK` |
 | **Freight & Cargo Lifecycle** | `Transport Contract`, `Transport Rate Policy`, `Freight Booking`, `Transport Load`, `Logistics Trip`, `Proof of Delivery`, `Sales Invoice` | Automated tests + live HTTP `200 OK` |
 | **Subcontracting & Brokerage** | External `Supplier`, external `Vehicle`/`Driver`, `Purchase Order`, `Purchase Invoice`, `Transporter Profitability` | Automated tests + live HTTP `200 OK` |
 | **Scheduled Passenger** | `Passenger Schedule`, `Passenger Fare Rule`, `Logistics Trip`, `Passenger Booking`, transactional seat capacity & segment mode | Automated tests + live HTTP `200 OK` |

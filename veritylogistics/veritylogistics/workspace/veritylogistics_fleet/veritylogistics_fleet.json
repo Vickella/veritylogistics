@@ -11,7 +11,7 @@
  "idx": 3,
  "indicator_color": "orange",
  "is_hidden": 0,
- "label": "VerityLogistics Fleet",
+ "label": "Fleet Management",
  "links": [
   {"hidden": 0, "is_query_report": 0, "label": "Vehicles, Trailers & Drivers", "link_count": 4, "onboard": 0, "type": "Card Break"},
   {"hidden": 0, "is_query_report": 0, "label": "Vehicle", "link_count": 0, "link_to": "Vehicle", "link_type": "DocType", "onboard": 1, "type": "Link"},
@@ -31,10 +31,10 @@
   {"hidden": 0, "is_query_report": 1, "label": "Expiring Compliance Documents", "link_count": 0, "link_to": "Expiring Compliance Documents", "link_type": "Report", "onboard": 0, "type": "Link"},
   {"hidden": 0, "is_query_report": 1, "label": "Internal Vehicle Utilisation", "link_count": 0, "link_to": "Internal Vehicle Utilisation", "link_type": "Report", "onboard": 0, "type": "Link"}
  ],
- "modified": "2026-12-28 23:30:00.000000",
+ "modified": "2026-12-29 00:35:00.000000",
  "modified_by": "Administrator",
  "module": "VerityLogistics",
- "name": "VerityLogistics Fleet",
+ "name": "Fleet Management",
  "number_cards": [
   {"label": "Available Vehicles", "number_card_name": "Available Vehicles"},
   {"label": "Vehicles in Transit", "number_card_name": "Vehicles in Transit"},
@@ -52,5 +52,5 @@
   {"color": "Red", "doc_view": "New", "label": "Workshop Job", "link_to": "Fleet Maintenance Job", "type": "DocType"},
   {"color": "Cyan", "label": "Fleet Availability", "link_to": "Fleet Availability", "type": "Report"}
  ],
- "title": "VerityLogistics Fleet"
+ "title": "Fleet Management"
 }

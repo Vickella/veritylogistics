@@ -11,7 +11,7 @@
 - `test_phase4_commercial_certification` (Phase IV Non-Admin Security, Fuel Stock Entry, `POS Opening Shift`, Multi-Threaded Concurrency, Performance): **5 / 5 PASSED** (`40.280s`)
 
 ## 2. Live HTTP & Report Verification (`http://127.0.0.1:8012`)
-- **14 / 14 Desk Routes**: `200 OK` (including main `VerityLogistics` workspace and child workspaces `VerityLogistics Freight`, `VerityLogistics Passenger`, and `VerityLogistics Fleet`)
+- **14 / 14 Desk Routes**: `200 OK` (including main `VerityLogistics` workspace and child workspaces `Freight Transport`, `Passenger Transport`, and `Fleet Management`)
 - **16 / 16 Script Reports**: `OK` (including upgraded `Accounting Reconciliation` across `Sales Invoice`, `Purchase Invoice`, `Journal Entry`, `Stock Entry`, and `GL Entry`)
 - **Headless Chrome Render**: `docs/screenshots/login.png` captured cleanly via `chrome.exe --headless=new`
 
