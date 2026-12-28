@@ -12,15 +12,15 @@ class FuelLog(Document):
         validate_feature_enabled("enable_fuel_management", self.company, "Fuel Management")
         if self.trip:
             trip_info = frappe.db.get_value(
-                "Logistics Trip", self.trip, ["company", "vehicle", "driver"], as_dict=True
+                "Logistics Trip", self.trip, ["company", "vehicle", "primary_driver"], as_dict=True
             )
             if trip_info:
                 if not self.company:
                     self.company = trip_info.company
                 if not self.vehicle:
                     self.vehicle = trip_info.vehicle
-                if not self.driver and trip_info.driver:
-                    self.driver = trip_info.driver
+                if not self.driver and trip_info.primary_driver:
+                    self.driver = trip_info.primary_driver
 
         if flt(self.quantity_litres) <= 0 or flt(self.unit_price) < 0:
             frappe.throw(_("Fuel quantity must be positive and unit price cannot be negative."))

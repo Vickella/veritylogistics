@@ -9,10 +9,8 @@ _POS_TAG_START = "<!-- veritylogistics-pos-integration:start -->"
 _POS_TAG_END = "<!-- veritylogistics-pos-integration:end -->"
 _POS_SNIPPET = (
     f"{_POS_TAG_START}\n"
-    "  {% if 'veritylogistics' in frappe.get_installed_apps() %}\n"
     '  <link rel="stylesheet" href="/assets/veritylogistics/css/veritypos_passenger.css">\n'
     '  <script defer src="/assets/veritylogistics/js/veritypos_passenger.js"></script>\n'
-    "  {% endif %}\n"
     f"  {_POS_TAG_END}"
 )
 
@@ -29,7 +27,17 @@ def _sync_pos_next_passenger_hook():
         return
     with open(pos_html, "r", encoding="utf-8") as f:
         content = f.read()
-    if _POS_TAG_START in content:
+    if _POS_TAG_START in content and _POS_TAG_END in content:
+        import re
+        updated = re.sub(
+            re.escape(_POS_TAG_START) + r".*?" + re.escape(_POS_TAG_END),
+            _POS_SNIPPET,
+            content,
+            flags=re.DOTALL,
+        )
+        if updated != content:
+            with open(pos_html, "w", encoding="utf-8") as f:
+                f.write(updated)
         return
     if "</body>" in content:
         updated = content.replace("</body>", f"{_POS_SNIPPET}\n</body>", 1)
