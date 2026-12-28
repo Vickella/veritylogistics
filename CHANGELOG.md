@@ -2,6 +2,16 @@
 
 All notable changes to **VerityLogistics** will be documented in this file.
 
+## [1.2.0] - 2026-12-28 (Phase III)
+
+### Added & Fixed
+- **Freight Lifecycle Completion**: Added `Transport Load.confirm_loading()` (gross/tare/net & weighbridge ticket), `Freight Booking.confirm_and_create_load(split_weight=...)` for multi-truck partial fulfilment, partial invoicing (`Partially Billed` / `Fully Billed`), and `Payment Entry`-derived `Transport Load.payment_status` (`Unpaid` / `Partly Paid` / `Paid`).
+- **Subcontracted Transport & Brokerage**: Added `Logistics Trip.generate_subcontractor_po()` and `Transporter Profitability` report; verified brokerage operations with zero owned vehicles.
+- **Passenger Capacity & 5-Trip Commuter Workflow**: Enforced `seating_capacity > 0` and `seating_capacity <= Vehicle.seating_capacity` for ticketed passenger trips; added `Logistics Trip.start_next_trip()` and blocked settling open `Trip Ticketing Shift` records.
+- **VerityPOS Config Enforcement & UI Fix**: Wired the `Close Ticketing` button in `passenger_ticketing.js` to `close_trip_ticketing()` and enforced explicit configuration error when `enable_veritypos_ticketing = 1` without an active `POS Profile`.
+- **Charter Transport**: Added `Logistics Trip.generate_charter_invoice()` for contractual/institutional billing without individual passenger tickets.
+- **Maintenance, Tyres & Reports**: Added `Fleet Maintenance Job.issue_spare_parts()` & `create_workshop_invoice()`, `Tyre Movement Log` lifecycle tracking, and `Fleet Availability`, `Tyre Performance`, `Transporter Profitability`, and `Internal Vehicle Utilisation` reports (all 16 reports secured with `get_report_company_clause`).
+
 ## [1.1.0] - 2026-12-28 (Phase II)
 
 ### Added

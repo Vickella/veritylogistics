@@ -270,27 +270,42 @@ def _create_ticket_sales_invoice(
         pos_profile = settings.get("default_pos_profile") or frappe.db.get_value(
             "POS Profile", {"company": trip_doc.company, "disabled": 0}, "name"
         )
-        if pos_profile:
-            si_dict["is_pos"] = 1
-            si_dict["pos_profile"] = pos_profile
-            if is_pos_next_installed():
-                open_pos_shift = frappe.db.get_value(
-                    "POS Opening Shift",
-                    {"pos_profile": pos_profile, "status": "Open", "docstatus": 1},
-                    "name",
+        if not pos_profile:
+            frappe.throw(
+                _("VerityPOS Passenger Ticketing is enabled for {0}, but no active POS Profile is configured.").format(
+                    trip_doc.company
                 )
-                if open_pos_shift:
-                    si_dict["posa_pos_opening_shift"] = open_pos_shift
-                    frappe.db.set_value("Trip Ticketing Shift", shift_name, "pos_opening_shift", open_pos_shift)
-
-            mop = payment_method if frappe.db.exists("Mode of Payment", payment_method) else (
-                frappe.db.get_value("POS Payment Method", {"parent": pos_profile}, "mode_of_payment") or "Cash"
             )
-            net_total = max(0.0, flt(unit_fare * passenger_count - flt(discount_amount), 2))
-            if frappe.db.exists("Mode of Payment", mop):
-                si_dict["payments"] = [{"mode_of_payment": mop, "amount": net_total}]
+        si_dict["is_pos"] = 1
+        si_dict["pos_profile"] = pos_profile
+        if is_pos_next_installed():
+            open_pos_shift = frappe.db.get_value(
+                "POS Opening Shift",
+                {"pos_profile": pos_profile, "status": "Open", "docstatus": 1},
+                "name",
+            )
+            if open_pos_shift:
+                si_dict["posa_pos_opening_shift"] = open_pos_shift
+                frappe.db.set_value("Trip Ticketing Shift", shift_name, "pos_opening_shift", open_pos_shift)
+
+        mop = payment_method if frappe.db.exists("Mode of Payment", payment_method) else (
+            frappe.db.get_value("POS Payment Method", {"parent": pos_profile}, "mode_of_payment") or "Cash"
+        )
+        net_total = max(0.0, flt(unit_fare * passenger_count - flt(discount_amount), 2))
+        if frappe.db.exists("Mode of Payment", mop):
+            si_dict["payments"] = [{"mode_of_payment": mop, "amount": net_total}]
 
     si = frappe.get_doc(si_dict)
     si.insert(ignore_permissions=True)
     si.submit()
     return si.name
+
+
+@frappe.whitelist()
+def close_trip_ticketing(trip, reason="Manual early closure"):
+    """Close the active Trip Ticketing Shift for a passenger trip."""
+    shift_name = frappe.db.get_value("Logistics Trip", trip, "active_ticketing_shift")
+    if not shift_name:
+        frappe.throw(_("No active Trip Ticketing Shift found for Trip {0}.").format(trip))
+    shift_doc = frappe.get_doc("Trip Ticketing Shift", shift_name)
+    return shift_doc.close_ticketing_shift(reason=reason, auto_sold_out=False)

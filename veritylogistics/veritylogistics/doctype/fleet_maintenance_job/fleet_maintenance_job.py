@@ -3,6 +3,10 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, flt, now_datetime, nowdate
 
+from veritylogistics.services.finance_service import (
+    create_maintenance_purchase_invoice,
+    issue_maintenance_parts_stock_entry,
+)
 from veritylogistics.services.fleet_service import update_vehicle_operational_status
 from veritylogistics.services.settings_service import validate_feature_enabled
 
@@ -51,3 +55,11 @@ class FleetMaintenanceJob(Document):
         elif self.asset_type == "Trailer" and self.trailer:
             frappe.db.set_value("Trailer", self.trailer, "operational_status", "Available")
         return "Completed"
+
+    @frappe.whitelist()
+    def issue_spare_parts(self):
+        return issue_maintenance_parts_stock_entry(self.name)
+
+    @frappe.whitelist()
+    def create_workshop_invoice(self, submit=False):
+        return create_maintenance_purchase_invoice(self.name, submit=bool(submit))

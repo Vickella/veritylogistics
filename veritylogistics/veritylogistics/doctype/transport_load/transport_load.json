@@ -15,6 +15,7 @@
   "col_1",
   "status",
   "billing_status",
+  "payment_status",
   "is_delayed",
   "current_trip",
   "assigned_vehicle",
@@ -130,6 +131,15 @@
    "in_standard_filter": 1,
    "label": "Billing Status",
    "options": "Not Billed\nPartially Billed\nFully Billed\nCredited"
+  },
+  {
+   "default": "Unpaid",
+   "fieldname": "payment_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Payment Status",
+   "options": "Unpaid\nPartly Paid\nPaid",
+   "read_only": 1
   },
   {
    "default": "0",
@@ -362,6 +372,14 @@
    "fieldname": "allocated_trip_cost",
    "fieldtype": "Currency",
    "label": "Allocated Trip Cost",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "billed_amount",
+   "fieldtype": "Currency",
+   "label": "Billed Amount",
    "options": "currency",
    "read_only": 1
   },

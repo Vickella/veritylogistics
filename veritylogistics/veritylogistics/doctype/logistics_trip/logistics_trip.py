@@ -6,7 +6,9 @@ from frappe.utils import flt, getdate, now_datetime, nowdate
 from veritylogistics.services.driver_service import check_driver_availability, update_driver_availability
 from veritylogistics.services.finance_service import (
     allocate_trip_costs_to_loads,
+    create_charter_sales_invoice,
     create_subcontractor_purchase_invoice,
+    create_subcontractor_purchase_order,
 )
 from veritylogistics.services.fleet_service import check_vehicle_availability, update_vehicle_operational_status
 from veritylogistics.services.rate_engine import convert_uom_value
@@ -21,10 +23,20 @@ class LogisticsTrip(Document):
             )
 
         if self.trip_type in ("Passenger Scheduled", "Passenger Charter", "Commuter"):
+            veh_cap = int(frappe.db.get_value("Vehicle", self.vehicle, "seating_capacity") or 0) if self.vehicle else 0
             if not int(self.seating_capacity or 0) and self.passenger_schedule:
                 self.seating_capacity = int(frappe.db.get_value("Passenger Schedule", self.passenger_schedule, "seating_capacity") or 0)
-            if not int(self.seating_capacity or 0) and self.vehicle:
-                self.seating_capacity = int(frappe.db.get_value("Vehicle", self.vehicle, "seating_capacity") or 0)
+            if not int(self.seating_capacity or 0) and veh_cap:
+                self.seating_capacity = veh_cap
+            if self.trip_type in ("Passenger Scheduled", "Commuter"):
+                if int(self.seating_capacity or 0) <= 0:
+                    frappe.throw(_("Seating Capacity must be greater than zero for ticketed passenger trips."))
+                if veh_cap > 0 and int(self.seating_capacity) > veh_cap:
+                    frappe.throw(
+                        _("Trip Seating Capacity ({0}) cannot exceed Vehicle {1} capacity ({2}).").format(
+                            self.seating_capacity, self.vehicle, veh_cap
+                        )
+                    )
             if not flt(self.default_fare) and self.passenger_schedule:
                 sched = frappe.get_cached_doc("Passenger Schedule", self.passenger_schedule)
                 if sched.fare_rules:
@@ -333,3 +345,35 @@ class LogisticsTrip(Document):
     @frappe.whitelist()
     def generate_subcontractor_invoice(self, submit=False):
         return create_subcontractor_purchase_invoice(self.name, submit=bool(submit))
+
+    @frappe.whitelist()
+    def generate_subcontractor_po(self, submit=False):
+        return create_subcontractor_purchase_order(self.name, submit=bool(submit))
+
+    @frappe.whitelist()
+    def generate_charter_invoice(self, customer, amount, submit=False):
+        return create_charter_sales_invoice(self.name, customer=customer, amount=amount, submit=bool(submit))
+
+    @frappe.whitelist()
+    def start_next_trip(self):
+        """Create the next sequential commuter/passenger trip with fresh capacity and Not Opened ticketing."""
+        next_trip = frappe.get_doc({
+            "doctype": "Logistics Trip",
+            "company": self.company,
+            "branch": self.branch,
+            "trip_type": self.trip_type,
+            "vehicle": self.vehicle,
+            "primary_driver": self.primary_driver,
+            "secondary_driver": self.secondary_driver,
+            "conductor": self.conductor,
+            "route": self.route,
+            "passenger_schedule": self.passenger_schedule,
+            "seating_capacity": self.seating_capacity,
+            "default_fare": self.default_fare,
+            "currency": self.currency,
+            "status": "Planned",
+            "passenger_trip_status": "Planned",
+            "ticketing_status": "Not Opened",
+        })
+        next_trip.insert(ignore_permissions=True)
+        return next_trip.name

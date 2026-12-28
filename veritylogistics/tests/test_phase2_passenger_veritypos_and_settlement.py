@@ -40,10 +40,38 @@ class TestPhase2PassengerAndIntegrity(FrappeTestCase):
         cls.conductor = _ensure_driver("Blessing Moyo", cls.company, "COND-VPC-001")
         frappe.db.set_value("Driver", cls.conductor, {"driver_type": "Conductor", "conductor_user": "Administrator"})
 
-        if not frappe.db.exists("Mode of Payment", "Cash"):
-            frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": "Cash", "type": "Cash"}).insert(ignore_permissions=True)
-        if not frappe.db.exists("Mode of Payment", "Mobile Money"):
-            frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": "Mobile Money", "type": "Bank"}).insert(ignore_permissions=True)
+        cash_acc = frappe.db.get_value("Account", {"company": cls.company, "account_type": "Cash", "is_group": 0}, "name")
+        bank_acc = frappe.db.get_value("Account", {"company": cls.company, "account_type": "Bank", "is_group": 0}, "name") or cash_acc
+        for mop_name, mop_type, acc in (("Cash", "Cash", cash_acc), ("Mobile Money", "Bank", bank_acc)):
+            if not frappe.db.exists("Mode of Payment", mop_name):
+                mop = frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": mop_name, "type": mop_type})
+                mop.insert(ignore_permissions=True)
+            else:
+                mop = frappe.get_doc("Mode of Payment", mop_name)
+            if not any(a.company == cls.company for a in (mop.accounts or [])):
+                mop.append("accounts", {"company": cls.company, "default_account": acc})
+                mop.save(ignore_permissions=True)
+
+        if not frappe.db.exists("POS Profile", "VPC-POS-Profile"):
+            wh = frappe.db.get_value("Warehouse", {"company": cls.company, "is_group": 0}, "name")
+            if not wh:
+                wh = frappe.get_doc({"doctype": "Warehouse", "warehouse_name": "VPC Main", "company": cls.company}).insert(ignore_permissions=True).name
+            write_off_acc = frappe.db.get_value("Company", cls.company, "write_off_account") or frappe.db.get_value("Account", {"company": cls.company, "root_type": "Expense", "is_group": 0}, "name")
+            cc = frappe.db.get_value("Company", cls.company, "cost_center") or frappe.db.get_value("Cost Center", {"company": cls.company, "is_group": 0}, "name")
+            pos_prof = frappe.get_doc({
+                "doctype": "POS Profile",
+                "__newname": "VPC-POS-Profile",
+                "company": cls.company,
+                "warehouse": wh,
+                "currency": "USD",
+                "write_off_account": write_off_acc,
+                "write_off_cost_center": cc,
+                "payments": [
+                    {"mode_of_payment": "Cash", "default": 1},
+                    {"mode_of_payment": "Mobile Money", "default": 0},
+                ],
+            }).insert(ignore_permissions=True)
+            frappe.db.set_value("Logistics Company Settings", cls.company, "default_pos_profile", pos_prof.name)
 
     def test_01_commuter_18_seat_auto_close_and_multiple_trips(self):
         trip1 = frappe.get_doc({
@@ -93,7 +121,7 @@ class TestPhase2PassengerAndIntegrity(FrappeTestCase):
         # 5 trips totaling 85 tickets @ USD 1 = USD 85 (USD 65 Cash, USD 20 Electronic), USD 5 expense, USD 57 remitted -> USD 3 shortage
         stl_cond = _ensure_driver("Tendai Settlement", self.company, "COND-VPC-002")
         frappe.db.set_value("Driver", stl_cond, {"driver_type": "Conductor", "conductor_user": "Administrator"})
-        t = frappe.get_doc({
+        t1 = frappe.get_doc({
             "doctype": "Logistics Trip",
             "company": self.company,
             "trip_type": "Commuter",
@@ -101,16 +129,29 @@ class TestPhase2PassengerAndIntegrity(FrappeTestCase):
             "primary_driver": self.driver,
             "conductor": stl_cond,
             "route": self.route_hc,
-            "seating_capacity": 100,
+            "seating_capacity": 60,
             "default_fare": 1.0,
         }).insert(ignore_permissions=True)
-        shift_name = t.open_ticketing_shift(conductor=stl_cond)
+        s1 = t1.open_ticketing_shift(conductor=stl_cond)
+        sell_passenger_tickets(trip=t1.name, passenger_count=60, payment_method="Cash")
 
-        sell_passenger_tickets(trip=t.name, passenger_count=65, payment_method="Cash")
-        sell_passenger_tickets(trip=t.name, passenger_count=20, payment_method="Mobile Money")
+        t2 = frappe.get_doc({
+            "doctype": "Logistics Trip",
+            "company": self.company,
+            "trip_type": "Commuter",
+            "vehicle": self.bus_60,
+            "primary_driver": self.driver,
+            "conductor": stl_cond,
+            "route": self.route_hc,
+            "seating_capacity": 60,
+            "default_fare": 1.0,
+        }).insert(ignore_permissions=True)
+        s2 = t2.open_ticketing_shift(conductor=stl_cond)
+        sell_passenger_tickets(trip=t2.name, passenger_count=5, payment_method="Cash")
+        sell_passenger_tickets(trip=t2.name, passenger_count=20, payment_method="Mobile Money")
 
-        # Manual early closure
-        shift_doc = frappe.get_doc("Trip Ticketing Shift", shift_name)
+        # Manual early closure on trip 2
+        shift_doc = frappe.get_doc("Trip Ticketing Shift", s2)
         shift_doc.close_ticketing_shift(reason="Departing below capacity")
         self.assertEqual(shift_doc.status, "Manually Closed")
 
@@ -118,9 +159,9 @@ class TestPhase2PassengerAndIntegrity(FrappeTestCase):
         frappe.get_doc({
             "doctype": "Transport Expense",
             "company": self.company,
-            "trip": t.name,
+            "trip": t2.name,
             "vehicle": self.bus_60,
-            "driver": self.conductor,
+            "driver": stl_cond,
             "expense_category": "Parking",
             "payment_source": "Conductor Collections",
             "amount": 5.0,

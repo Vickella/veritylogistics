@@ -83,8 +83,8 @@ def _get_company_accounts(company):
     })
 
 
-def create_sales_invoice_from_load(load_name, submit=False):
-    """Idempotently generate a Sales Invoice for a Transport Load."""
+def create_sales_invoice_from_load(load_name, submit=False, amount=None):
+    """Idempotently generate a Sales Invoice (full or partial) for a Transport Load."""
     load = frappe.get_doc("Transport Load", load_name)
     if load.billing_status == "Fully Billed" and load.sales_invoice:
         if frappe.db.exists("Sales Invoice", load.sales_invoice) and frappe.db.get_value("Sales Invoice", load.sales_invoice, "docstatus") != 2:
@@ -93,21 +93,24 @@ def create_sales_invoice_from_load(load_name, submit=False):
     if not load.customer:
         frappe.throw(_("Customer is required to generate a Sales Invoice for Load {0}.").format(load.name))
 
-    existing = frappe.db.get_value(
-        "Sales Invoice",
-        {"logistics_load": load.name, "docstatus": ["!=", 2]},
-        "name",
-    )
-    if existing:
-        frappe.db.set_value("Transport Load", load.name, "sales_invoice", existing)
-        return existing
+    total_billable = flt(load.total_amount) or flt(load.agreed_rate)
+    already_billed = flt(load.get("billed_amount"))
+    inv_amount = flt(amount) if amount is not None else flt(total_billable - already_billed, 2)
+    if inv_amount <= 0:
+        frappe.throw(_("Billable amount must be greater than zero for Load {0}.").format(load.name))
+
+    if amount is None:
+        existing = frappe.db.get_value(
+            "Sales Invoice",
+            {"logistics_load": load.name, "docstatus": ["!=", 2]},
+            "name",
+        )
+        if existing:
+            frappe.db.set_value("Transport Load", load.name, "sales_invoice", existing)
+            return existing
 
     accounts = _get_company_accounts(load.company)
     item_code = _get_or_create_service_item(accounts.service_item, "Freight Transport Service")
-    amount = flt(load.total_amount) or flt(load.agreed_rate)
-
-    if amount <= 0:
-        frappe.throw(_("Billable amount must be greater than zero for Load {0}.").format(load.name))
 
     si = frappe.get_doc({
         "doctype": "Sales Invoice",
@@ -127,7 +130,7 @@ def create_sales_invoice_from_load(load_name, submit=False):
                 "item_name": f"Freight Transport: {load.cargo_description or load.name}",
                 "description": f"Load {load.name} | {load.loading_location or ''} -> {load.delivery_location or ''}",
                 "qty": 1,
-                "rate": amount,
+                "rate": inv_amount,
                 "income_account": accounts.income_account,
                 "cost_center": accounts.cost_center,
             }
@@ -137,10 +140,57 @@ def create_sales_invoice_from_load(load_name, submit=False):
     if submit:
         si.submit()
 
+    new_billed = flt(already_billed + (inv_amount if si.docstatus == 1 else 0), 2)
+    b_status = "Not Billed"
+    if si.docstatus == 1:
+        b_status = "Fully Billed" if new_billed >= total_billable - 0.01 else "Partially Billed"
+
     frappe.db.set_value("Transport Load", load.name, {
         "sales_invoice": si.name,
-        "billing_status": "Fully Billed" if si.docstatus == 1 else "Not Billed",
+        "billed_amount": new_billed,
+        "billing_status": b_status,
     })
+    return si.name
+
+
+def create_charter_sales_invoice(trip_name, customer, amount, submit=False):
+    """Idempotently create a Sales Invoice for a Charter / Institutional Passenger Trip."""
+    trip = frappe.get_doc("Logistics Trip", trip_name)
+    existing = frappe.db.get_value(
+        "Sales Invoice",
+        {"logistics_trip": trip.name, "customer": customer, "docstatus": ["!=", 2]},
+        "name",
+    )
+    if existing:
+        return existing
+
+    accounts = _get_company_accounts(trip.company)
+    item_code = _get_or_create_service_item(accounts.passenger_item, "Charter Transport Service", is_stock_item=0)
+    si = frappe.get_doc({
+        "doctype": "Sales Invoice",
+        "company": trip.company,
+        "customer": customer,
+        "posting_date": nowdate(),
+        "currency": trip.currency or frappe.get_cached_value("Company", trip.company, "default_currency"),
+        "cost_center": accounts.cost_center,
+        "update_stock": 0,
+        "logistics_trip": trip.name,
+        "logistics_vehicle": trip.vehicle,
+        "items": [
+            {
+                "item_code": item_code,
+                "item_name": f"Charter Transport - {trip.route or trip.name}",
+                "qty": 1,
+                "rate": flt(amount, 2),
+                "income_account": accounts.passenger_income_account,
+                "cost_center": accounts.cost_center,
+            }
+        ],
+    })
+    si.insert(ignore_permissions=True)
+    if submit:
+        si.submit()
+    trip.db_set("total_revenue", flt(amount, 2))
     return si.name
 
 
@@ -412,6 +462,122 @@ def on_sales_invoice_submit(doc, method=None):
         })
 
 
+def create_subcontractor_purchase_order(trip_name, submit=False):
+    """Idempotently create a Purchase Order for an external transporter on a Logistics Trip."""
+    trip = frappe.get_doc("Logistics Trip", trip_name)
+    if not trip.external_transporter:
+        frappe.throw(_("External Transporter is required on Trip {0}.").format(trip.name))
+    existing = frappe.db.get_value(
+        "Purchase Order",
+        {"logistics_trip": trip.name, "supplier": trip.external_transporter, "docstatus": ["!=", 2]},
+        "name",
+    )
+    if existing:
+        return existing
+    amount = flt(trip.subcontractor_agreed_cost)
+    if amount <= 0:
+        frappe.throw(_("Subcontractor Agreed Cost must be greater than zero."))
+    accounts = _get_company_accounts(trip.company)
+    item_code = _get_or_create_service_item(accounts.subcontract_item, "Subcontracted Transport Service")
+    po = frappe.get_doc({
+        "doctype": "Purchase Order",
+        "company": trip.company,
+        "supplier": trip.external_transporter,
+        "transaction_date": nowdate(),
+        "schedule_date": nowdate(),
+        "currency": trip.currency or frappe.get_cached_value("Company", trip.company, "default_currency"),
+        "cost_center": accounts.cost_center,
+        "logistics_trip": trip.name,
+        "logistics_vehicle": trip.vehicle,
+        "items": [
+            {
+                "item_code": item_code,
+                "item_name": f"Subcontracted Transport - {trip.name}",
+                "qty": 1,
+                "rate": amount,
+                "schedule_date": nowdate(),
+                "expense_account": accounts.subcontractor_expense_account,
+                "cost_center": accounts.cost_center,
+            }
+        ],
+    })
+    po.insert(ignore_permissions=True)
+    if submit:
+        po.submit()
+    return po.name
+
+
+def issue_maintenance_parts_stock_entry(job_name):
+    """Issue spare parts consumed in a Fleet Maintenance Job via ERPNext Stock Entry (Material Issue)."""
+    job = frappe.get_doc("Fleet Maintenance Job", job_name)
+    if job.stock_entry and frappe.db.exists("Stock Entry", job.stock_entry):
+        if frappe.db.get_value("Stock Entry", job.stock_entry, "docstatus") != 2:
+            return job.stock_entry
+
+    stock_items = [r for r in (job.parts or []) if r.warehouse and flt(r.qty) > 0]
+    if not stock_items:
+        return None
+
+    accounts = _get_company_accounts(job.company)
+    se = frappe.get_doc({
+        "doctype": "Stock Entry",
+        "stock_entry_type": "Material Issue",
+        "company": job.company,
+        "posting_date": nowdate(),
+        "logistics_vehicle": job.vehicle,
+        "items": [
+            {
+                "item_code": r.item_code,
+                "qty": flt(r.qty),
+                "s_warehouse": r.warehouse,
+                "expense_account": accounts.expense_account,
+                "cost_center": accounts.cost_center,
+            }
+            for r in stock_items
+        ],
+    })
+    se.insert(ignore_permissions=True)
+    se.submit()
+    frappe.db.set_value("Fleet Maintenance Job", job.name, "stock_entry", se.name)
+    return se.name
+
+
+def create_maintenance_purchase_invoice(job_name, submit=False):
+    """Create Purchase Invoice for external workshop maintenance cost."""
+    job = frappe.get_doc("Fleet Maintenance Job", job_name)
+    if job.purchase_invoice and frappe.db.exists("Purchase Invoice", job.purchase_invoice):
+        if frappe.db.get_value("Purchase Invoice", job.purchase_invoice, "docstatus") != 2:
+            return job.purchase_invoice
+    if not job.external_workshop or flt(job.external_service_cost) <= 0:
+        frappe.throw(_("External Workshop and External Service Cost are required."))
+    accounts = _get_company_accounts(job.company)
+    item_code = _get_or_create_service_item("VL-WORKSHOP-SERVICE", "Fleet Maintenance Service")
+    pi = frappe.get_doc({
+        "doctype": "Purchase Invoice",
+        "company": job.company,
+        "supplier": job.external_workshop,
+        "posting_date": nowdate(),
+        "currency": job.currency or frappe.get_cached_value("Company", job.company, "default_currency"),
+        "cost_center": accounts.cost_center,
+        "logistics_vehicle": job.vehicle,
+        "items": [
+            {
+                "item_code": item_code,
+                "item_name": f"Maintenance Job {job.name}",
+                "qty": 1,
+                "rate": flt(job.external_service_cost),
+                "expense_account": accounts.expense_account,
+                "cost_center": accounts.cost_center,
+            }
+        ],
+    })
+    pi.insert(ignore_permissions=True)
+    if submit:
+        pi.submit()
+    frappe.db.set_value("Fleet Maintenance Job", job.name, "purchase_invoice", pi.name)
+    return pi.name
+
+
 def on_sales_invoice_cancel(doc, method=None):
     """Restore Transport Load billing status when Sales Invoice is cancelled."""
     if doc.get("logistics_load") and frappe.db.exists("Transport Load", doc.logistics_load):
@@ -487,19 +653,40 @@ def post_conductor_settlement_journal(settlement_name):
     return je.name
 
 
+def _sync_load_payment_status_from_invoice(si_name):
+    if not si_name or not frappe.db.exists("Sales Invoice", si_name):
+        return
+    si = frappe.db.get_value("Sales Invoice", si_name, ["grand_total", "outstanding_amount", "logistics_load"], as_dict=True)
+    if not si or not si.logistics_load or not frappe.db.exists("Transport Load", si.logistics_load):
+        return
+    out = flt(si.outstanding_amount)
+    gt = flt(si.grand_total)
+    if out <= 0.01 and gt > 0:
+        p_status = "Paid"
+    elif out < gt:
+        p_status = "Partly Paid"
+    else:
+        p_status = "Unpaid"
+    frappe.db.set_value("Transport Load", si.logistics_load, "payment_status", p_status)
+
+
 def on_payment_entry_submit(doc, method=None):
-    """Sync linked Driver Advance or Passenger Booking payment status on Payment Entry submit."""
+    """Sync linked Passenger Booking and Transport Load payment status based on actual outstanding balance."""
     for ref in doc.get("references") or []:
         if ref.reference_doctype == "Sales Invoice" and ref.reference_name:
-            pb_list = frappe.get_all("Passenger Booking", filters={"sales_invoice": ref.reference_name, "payment_status": "Unpaid"}, pluck="name")
-            for pb_name in pb_list:
-                frappe.db.set_value("Passenger Booking", pb_name, "payment_status", "Paid")
+            _sync_load_payment_status_from_invoice(ref.reference_name)
+            outstanding = flt(frappe.db.get_value("Sales Invoice", ref.reference_name, "outstanding_amount"))
+            if outstanding <= 0.01:
+                pb_list = frappe.get_all("Passenger Booking", filters={"sales_invoice": ref.reference_name, "payment_status": "Unpaid"}, pluck="name")
+                for pb_name in pb_list:
+                    frappe.db.set_value("Passenger Booking", pb_name, "payment_status", "Paid")
 
 
 def on_payment_entry_cancel(doc, method=None):
-    """Restore Passenger Booking payment status if linked Sales Invoice Payment Entry is cancelled."""
+    """Restore Passenger Booking and Transport Load payment status if Payment Entry is cancelled."""
     for ref in doc.get("references") or []:
         if ref.reference_doctype == "Sales Invoice" and ref.reference_name:
+            _sync_load_payment_status_from_invoice(ref.reference_name)
             outstanding = flt(frappe.db.get_value("Sales Invoice", ref.reference_name, "outstanding_amount"))
             if outstanding > 0:
                 pb_list = frappe.get_all("Passenger Booking", filters={"sales_invoice": ref.reference_name, "payment_status": "Paid"}, pluck="name")

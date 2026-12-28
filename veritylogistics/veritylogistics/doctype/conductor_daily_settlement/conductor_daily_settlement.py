@@ -111,14 +111,14 @@ class ConductorDailySettlement(Document):
 
     @frappe.whitelist()
     def consolidate_shifts(self):
-        """Auto-fetch all unlinked Trip Ticketing Shifts for this conductor and date."""
+        """Auto-fetch all closed, unlinked Trip Ticketing Shifts for this conductor and date."""
         shifts = frappe.get_all(
             "Trip Ticketing Shift",
             filters={
                 "company": self.company,
                 "conductor": self.conductor,
                 "shift_date": self.settlement_date,
-                "status": ["in", ["Open", "Sold Out / Auto Closed", "Manually Closed"]],
+                "status": ["in", ["Sold Out / Auto Closed", "Manually Closed"]],
                 "conductor_settlement": ["in", ["", None]],
             },
             pluck="name",

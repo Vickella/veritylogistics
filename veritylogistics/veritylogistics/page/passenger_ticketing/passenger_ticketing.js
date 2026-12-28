@@ -85,6 +85,20 @@ frappe.pages["passenger-ticketing"].on_page_load = function (wrapper) {
 
     $container.find(".vl-trip-select").on("change", renderSelectedTrip);
     $container.find(".vl-refresh-btn").on("click", loadContext);
+    $container.find(".vl-close-shift-btn").on("click", () => {
+        const trip = $container.find(".vl-trip-select").val();
+        if (!trip) return;
+        frappe.call({
+            method: "veritylogistics.services.passenger_pos_service.close_trip_ticketing",
+            args: { trip, reason: "Manual closure from ticketing console" },
+            callback(r) {
+                if (r.message) {
+                    frappe.show_alert({ message: __("Ticketing closed: {0}", [r.message]), indicator: "orange" });
+                    loadContext();
+                }
+            },
+        });
+    });
     $container.find(".vl-sell-btn").on("click", () => {
         const trip = $container.find(".vl-trip-select").val();
         const passenger_count = parseInt($container.find(".vl-pax-count").val() || "1", 10);

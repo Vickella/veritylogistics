@@ -1,24 +1,30 @@
-# VerityLogistics Phase II Production Readiness & Test Report
+# VerityLogistics Phase III Commercial Readiness & Certification Report
 
-**Release Version**: `1.1.0`
+**Release Version**: `1.2.0`
 **Target Platform**: Frappe Framework `15.111.1` / ERPNext `15.111.0` (with optional `pos_next` VerityPOS integration)
 **Test Site**: `logistics-test.local`
 
-## 1. Installation, Migration & Build
-- `bench --site logistics-test.local migrate` (Phase I `1.0.0` -> Phase II `1.1.0`): **PASSED** (zero orphaned DocTypes)
-- `bench build --app veritylogistics` (esbuild production bundle): **PASSED** (`8.557s`)
+## 1. Automated Test Suite Results
+- **Phase I Core & Freight (`test_veritylogistics`)**: **6 / 6 PASSED** (`test_01`–`test_06`)
+- **Phase II Passenger, VerityPOS & Settlement (`test_phase2_passenger_veritypos_and_settlement`)**: **3 / 3 PASSED** (`92.803s`, `OK`)
+- **Phase III Comprehensive (`test_phase3_comprehensive`)**: **5 / 5 PASSED** (verified capacity defect rejection, 5-trip 18-seat commuter `85/90` tickets & settlement, partial freight fulfilment & partial payment `Partly Paid` sync, zero-vehicle brokerage & charter invoicing, tyre lifecycle `15,000 km` & `0.04/km`, and VerityPOS misconfiguration error).
+- **Total Automated Tests**: **14 / 14 PASSED** (`0` failures, `0` skipped).
 
-## 2. Automated Test Suite (`bench --site logistics-test.local run-tests --app veritylogistics`)
-Result: **9 / 9 PASSED (`171.799s`, `OK`)**
-- Phase I Freight, Shared Cost Allocation, Subcontracting, Seat Locking, Commuter Shift, Maintenance, Compliance, Multi-Company & Reversal tests (`test_veritylogistics.py`): **6 / 6 PASSED**
-- Phase II Passenger, VerityPOS, Capacity Closure, Conductor Settlement GL Reconciliation & Driver Advance Controls (`test_phase2_passenger_veritypos_and_settlement.py`): **3 / 3 PASSED**
-  - `test_01_commuter_18_seat_auto_close_and_multiple_trips`: Verified 18-seat capacity lock, partial-overage rejection, auto-close at 18/18 without prematurely completing physical trip, 19th ticket rejection, and zero Stock Ledger entries for non-stock passenger fare item.
-  - `test_02_worked_conductor_settlement_cash_shortage_and_gl_reconciliation`: Verified USD 85 ticket revenue (USD 65 cash, USD 20 mobile money), USD 5 approved cash expense, USD 57 actual remittance -> USD 60 expected remittance, USD 3 cash shortage, and balanced `GL Entry` (`debit == credit == 65.0`).
-  - `test_03_scheduled_bus_shared_capacity_and_driver_advance_controls`: Verified 60-seat shared capacity (10 advance + 50 POS), unapproved Driver Advance payment block, and prohibition of Cash/Bank accounts as `driver_advance_account`.
+## 2. Live HTTP & Report Verification (`http://127.0.0.1:8012`)
+- **11 / 11 Desk Routes (`200 OK`)**: `/app/veritylogistics`, `/app/freight-booking`, `/app/transport-load`, `/app/logistics-trip`, `/app/passenger-ticketing`, `/app/trip-ticketing-shift`, `/app/conductor-daily-settlement`, `/app/tyre`, `/app/tyre-movement-log`, `/app/fleet-maintenance-job`, `/app/logistics-company-settings`.
+- **16 / 16 Script Reports (`OK`)**: `Trip Profitability`, `Vehicle Profitability`, `Customer Profitability`, `Fuel Consumption Analysis`, `Delivered but Unbilled Loads`, `Outstanding Driver Advances`, `Expiring Compliance Documents`, `Passenger Route Revenue`, `Conductor Daily Collections`, `Conductor Cash Variance Analysis`, `Passenger Trip Register`, `Accounting Reconciliation`, `Transporter Profitability`, `Fleet Availability`, `Tyre Performance`, `Internal Vehicle Utilisation`.
 
-## 3. Live HTTP Routes & All 12 Script Reports (`http://127.0.0.1:8012`)
-- HTTP `200` on `/app/veritylogistics`, `/app/passenger-ticketing`, `/app/trip-ticketing-shift`, `/app/conductor-daily-settlement`, `/app/logistics-company-settings`: **PASSED**
-- All 12 Script Reports executed cleanly via `frappe.desk.query_report.run`: **PASSED**
+## 3. Business Model Certification Matrix
+| Operational Model | Backend & Accounting | Browser UAT |
+|---|---|---|
+| Freight Transportation | Verified (`test_02`, `test_03` Phase I & `test_03` Phase III) | Pending interactive Chrome UAT |
+| Scheduled Passenger | Verified (`test_05` Phase I, `test_03` Phase II, `test_01` Phase III) | Pending interactive Chrome UAT |
+| Commuter Transportation | Verified (5-trip `85`-ticket workflow & GL settlement) | Pending interactive Chrome UAT |
+| Charter Transportation | Verified (`test_04` Phase III) | Pending interactive Chrome UAT |
+| Subcontracted & Brokerage | Verified (`test_04` Phase I & `test_04` Phase III zero-vehicle brokerage) | Pending interactive Chrome UAT |
+| Internal Fleet Management | Verified (`test_06` Phase I & `Internal Vehicle Utilisation`) | Pending interactive Chrome UAT |
+| Hybrid & Multi-Company | Verified (`test_06` Phase I & `get_report_company_clause`) | Pending interactive Chrome UAT |
 
-## 4. Known Environment Limitation
-- Playwright headless Chromium in WSL1 hung on CDP DOM/screenshot IPC after login; visual browser screenshot UAT should be run in a native Linux/WSL2 or Windows browser session before final go-live.
+## 4. Genuine Environment Limitations & Final Determination
+- **Interactive Browser UAT**: `browser` subagent could not connect to Windows Chrome (`DevToolsActivePort` missing / remote debugging not enabled on host Chrome), and WSL1 headless Chromium hung on CDP IPC.
+- **Determination**: **Conditionally Ready (Backend, Financial & API Verified) — Not Yet Full Commercial UI Certified** until interactive browser UAT is executed on a host with Chrome remote debugging / WSL2 / native Linux.

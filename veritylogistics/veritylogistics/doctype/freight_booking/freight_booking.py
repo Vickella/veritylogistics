@@ -65,16 +65,21 @@ class FreightBooking(Document):
             self.rate_breakdown = calc["breakdown"]
 
     @frappe.whitelist()
-    def confirm_and_create_load(self):
-        """Confirm booking and create a Transport Load if none exists yet."""
+    def confirm_and_create_load(self, split_weight=None):
+        """Confirm booking and create a Transport Load (supports partial/split loads when split_weight is given)."""
         if self.status == "Cancelled":
             frappe.throw(_("Cannot create load for a cancelled booking."))
-        existing = frappe.db.get_value("Transport Load", {"freight_booking": self.name, "status": ["!=", "Cancelled"]}, "name")
-        if existing:
-            return existing
+        if not split_weight:
+            existing = frappe.db.get_value("Transport Load", {"freight_booking": self.name, "status": ["!=", "Cancelled"]}, "name")
+            if existing:
+                return existing
 
         cargo_desc = ", ".join(i.cargo_description for i in self.items if i.cargo_description)[:140]
         first_cat = self.items[0].cargo_category if self.items else "General Cargo"
+
+        load_weight = flt(split_weight) if split_weight else flt(self.total_net_weight)
+        ratio = (load_weight / flt(self.total_net_weight)) if (split_weight and flt(self.total_net_weight) > 0) else 1.0
+        load_amount = flt(flt(self.estimated_revenue) * ratio, 2)
 
         load = frappe.get_doc({
             "doctype": "Transport Load",
@@ -85,13 +90,13 @@ class FreightBooking(Document):
             "is_internal_operation": self.is_internal_operation,
             "cargo_description": cargo_desc or self.name,
             "cargo_category": first_cat,
-            "quantity": sum(flt(i.quantity) for i in self.items) or 1,
+            "quantity": sum(flt(i.quantity) for i in self.items) * ratio or 1,
             "uom": self.items[0].uom if self.items else "Tonne",
-            "gross_weight": sum(flt(i.gross_weight) for i in self.items),
-            "net_weight": self.total_net_weight,
+            "gross_weight": sum(flt(i.gross_weight) for i in self.items) * ratio,
+            "net_weight": load_weight,
             "weight_uom": "Tonne",
-            "volume": self.total_volume,
-            "packages": self.total_packages,
+            "volume": flt(self.total_volume) * ratio,
+            "packages": int((self.total_packages or 0) * ratio),
             "route": self.route,
             "loading_location": self.loading_location,
             "delivery_location": self.delivery_location,
@@ -101,8 +106,8 @@ class FreightBooking(Document):
             "currency": self.currency,
             "exchange_rate": self.exchange_rate,
             "agreed_rate": self.agreed_rate,
-            "additional_charges": self.additional_charges,
-            "total_amount": self.estimated_revenue,
+            "additional_charges": flt(self.additional_charges) * ratio,
+            "total_amount": load_amount,
             "is_subcontracted": self.is_subcontracted,
             "assigned_vehicle": self.assigned_vehicle,
             "assigned_transporter": self.assigned_transporter,
