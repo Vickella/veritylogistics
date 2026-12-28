@@ -9,6 +9,15 @@ required_apps = ["frappe", "erpnext"]
 app_include_js = "/assets/veritylogistics/js/veritylogistics.js"
 app_include_css = "/assets/veritylogistics/css/veritylogistics.css"
 
+add_to_apps_screen = [
+    {
+        "name": "veritylogistics",
+        "logo": "/assets/veritylogistics/images/veritylogistics.svg",
+        "title": "VerityLogistics",
+        "route": "/app/veritylogistics",
+    }
+]
+
 after_install = "veritylogistics.install.after_install"
 after_migrate = "veritylogistics.install.after_migrate"
 
