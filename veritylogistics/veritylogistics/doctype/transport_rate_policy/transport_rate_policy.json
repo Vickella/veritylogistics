@@ -1,0 +1,179 @@
+{
+ "actions": [],
+ "autoname": "field:policy_name",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "policy_name",
+  "company",
+  "customer",
+  "route",
+  "vehicle_type",
+  "cargo_category",
+  "col_1",
+  "pricing_basis",
+  "rate",
+  "rate_uom",
+  "currency",
+  "minimum_charge",
+  "discount_percent",
+  "effective_from",
+  "effective_to",
+  "priority",
+  "is_active"
+ ],
+ "fields": [
+  {
+   "fieldname": "policy_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Policy Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Customer (Optional)",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "route",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Route (Optional)",
+   "options": "Logistics Route"
+  },
+  {
+   "fieldname": "vehicle_type",
+   "fieldtype": "Link",
+   "label": "Vehicle Type (Optional)",
+   "options": "Vehicle Type"
+  },
+  {
+   "fieldname": "cargo_category",
+   "fieldtype": "Select",
+   "label": "Cargo Category (Optional)",
+   "options": "\nGeneral Cargo\nMining Products\nAgricultural Commodities\nConstruction Materials\nFuel and Liquids\nContainers\nRefrigerated Goods\nMachinery and Equipment\nParcels and Courier\nBulk Commodities\nSpecialised Cargo"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Tonnage",
+   "fieldname": "pricing_basis",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Pricing Basis",
+   "options": "Fixed per Trip\nFixed per Load\nWeight\nTonnage\nLoaded Weight\nDelivered Weight\nQuantity\nVolume\nPackages\nContainers\nDistance\nWeight x Distance\nVehicle Type\nHourly\nDaily\nPassenger Fare\nTiered",
+   "reqd": 1
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Rate",
+   "options": "currency",
+   "reqd": 1
+  },
+  {
+   "default": "Tonne",
+   "fieldname": "rate_uom",
+   "fieldtype": "Link",
+   "label": "Rate UOM",
+   "options": "UOM"
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "minimum_charge",
+   "fieldtype": "Currency",
+   "label": "Minimum Charge",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "discount_percent",
+   "fieldtype": "Percent",
+   "label": "Discount (%)"
+  },
+  {
+   "fieldname": "effective_from",
+   "fieldtype": "Date",
+   "label": "Effective From"
+  },
+  {
+   "fieldname": "effective_to",
+   "fieldtype": "Date",
+   "label": "Effective To"
+  },
+  {
+   "default": "10",
+   "fieldname": "priority",
+   "fieldtype": "Int",
+   "label": "Priority"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Active"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Transport Rate Policy",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Transport Accountant",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Operations User"
+  },
+  {
+   "read": 1,
+   "role": "Transport Dispatcher"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

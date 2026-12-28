@@ -1,0 +1,150 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "inspection_date",
+  "inspection_type",
+  "vehicle",
+  "trailer",
+  "trip",
+  "col_1",
+  "inspector",
+  "odometer",
+  "overall_result",
+  "has_critical_defect",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "default": "VL-INS-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "VL-INS-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "default": "Now",
+   "fieldname": "inspection_date",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Inspection Date",
+   "reqd": 1
+  },
+  {
+   "default": "Pre-Trip",
+   "fieldname": "inspection_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Inspection Type",
+   "options": "Pre-Trip\nPost-Trip\nPeriodic\nSafety Audit"
+  },
+  {
+   "fieldname": "vehicle",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Vehicle",
+   "options": "Vehicle",
+   "reqd": 1
+  },
+  {
+   "fieldname": "trailer",
+   "fieldtype": "Link",
+   "label": "Trailer",
+   "options": "Trailer"
+  },
+  {
+   "fieldname": "trip",
+   "fieldtype": "Link",
+   "label": "Logistics Trip",
+   "options": "Logistics Trip"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "inspector",
+   "fieldtype": "Link",
+   "label": "Inspector (User)",
+   "options": "User"
+  },
+  {
+   "fieldname": "odometer",
+   "fieldtype": "Float",
+   "label": "Odometer"
+  },
+  {
+   "default": "Passed",
+   "fieldname": "overall_result",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Overall Result",
+   "options": "Passed\nPassed with Minor Defects\nFailed"
+  },
+  {
+   "default": "0",
+   "fieldname": "has_critical_defect",
+   "fieldtype": "Check",
+   "label": "Critical Safety Defect"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Inspection Findings"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Vehicle Inspection",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Fleet Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Driver",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Workshop Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Dispatcher"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

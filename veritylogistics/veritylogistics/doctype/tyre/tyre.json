@@ -1,0 +1,155 @@
+{
+ "actions": [],
+ "autoname": "field:serial_number",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "serial_number",
+  "company",
+  "brand",
+  "tyre_size",
+  "purchase_date",
+  "purchase_cost",
+  "col_1",
+  "condition",
+  "assigned_vehicle",
+  "assigned_trailer",
+  "wheel_position",
+  "installation_odometer",
+  "total_mileage_km",
+  "cost_per_km",
+  "retread_count"
+ ],
+ "fields": [
+  {
+   "fieldname": "serial_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Tyre Serial Number",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "brand",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Manufacturer / Brand"
+  },
+  {
+   "fieldname": "tyre_size",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Size"
+  },
+  {
+   "fieldname": "purchase_date",
+   "fieldtype": "Date",
+   "label": "Purchase Date"
+  },
+  {
+   "default": "0",
+   "fieldname": "purchase_cost",
+   "fieldtype": "Currency",
+   "label": "Purchase Cost"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "New",
+   "fieldname": "condition",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Condition",
+   "options": "New\nGood\nWorn\nRetreaded\nNeeds Replacement\nDisposed"
+  },
+  {
+   "fieldname": "assigned_vehicle",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Assigned Vehicle",
+   "options": "Vehicle"
+  },
+  {
+   "fieldname": "assigned_trailer",
+   "fieldtype": "Link",
+   "label": "Assigned Trailer",
+   "options": "Trailer"
+  },
+  {
+   "fieldname": "wheel_position",
+   "fieldtype": "Data",
+   "label": "Wheel Position"
+  },
+  {
+   "default": "0",
+   "fieldname": "installation_odometer",
+   "fieldtype": "Float",
+   "label": "Installation Odometer"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_mileage_km",
+   "fieldtype": "Float",
+   "label": "Total Mileage (km)"
+  },
+  {
+   "default": "0",
+   "fieldname": "cost_per_km",
+   "fieldtype": "Currency",
+   "label": "Cost / km",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "retread_count",
+   "fieldtype": "Int",
+   "label": "Retread Count"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Tyre",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Fleet Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Workshop Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Maintenance Technician",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

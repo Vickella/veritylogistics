@@ -1,0 +1,286 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "fuel_date",
+  "vehicle",
+  "trip",
+  "driver",
+  "fuel_source",
+  "col_1",
+  "fuel_type",
+  "quantity_litres",
+  "unit_price",
+  "total_cost",
+  "currency",
+  "odometer_reading",
+  "previous_odometer",
+  "distance_covered",
+  "metrics_sec",
+  "km_per_litre",
+  "litres_per_100km",
+  "cost_per_km",
+  "expected_km_per_litre",
+  "anomaly_flag",
+  "anomaly_notes",
+  "col_2",
+  "supplier",
+  "fuel_warehouse",
+  "fuel_item",
+  "receipt_reference",
+  "stock_entry",
+  "purchase_invoice"
+ ],
+ "fields": [
+  {
+   "default": "VL-FUL-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "VL-FUL-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "fuel_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Fuel Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "vehicle",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Vehicle",
+   "options": "Vehicle",
+   "reqd": 1
+  },
+  {
+   "fieldname": "trip",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Logistics Trip",
+   "options": "Logistics Trip"
+  },
+  {
+   "fieldname": "driver",
+   "fieldtype": "Link",
+   "label": "Driver",
+   "options": "Driver"
+  },
+  {
+   "default": "External Station",
+   "fieldname": "fuel_source",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Fuel Source",
+   "options": "External Station\nCompany Tank\nFuel Card\nDriver Funded\nCredit Purchase\nExternal Transporter"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Diesel",
+   "fieldname": "fuel_type",
+   "fieldtype": "Select",
+   "label": "Fuel Type",
+   "options": "Diesel\nPetrol\nLPG\nElectric\nOther"
+  },
+  {
+   "fieldname": "quantity_litres",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Quantity (Litres)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "unit_price",
+   "fieldtype": "Currency",
+   "label": "Unit Price",
+   "options": "currency",
+   "reqd": 1
+  },
+  {
+   "fieldname": "total_cost",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total Cost",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "odometer_reading",
+   "fieldtype": "Float",
+   "label": "Odometer Reading (km)"
+  },
+  {
+   "fieldname": "previous_odometer",
+   "fieldtype": "Float",
+   "label": "Previous Odometer (km)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "distance_covered",
+   "fieldtype": "Float",
+   "label": "Distance Covered (km)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "metrics_sec",
+   "fieldtype": "Section Break",
+   "label": "Consumption Metrics & Anomaly Detection"
+  },
+  {
+   "fieldname": "km_per_litre",
+   "fieldtype": "Float",
+   "label": "km / Litre",
+   "read_only": 1
+  },
+  {
+   "fieldname": "litres_per_100km",
+   "fieldtype": "Float",
+   "label": "Litres / 100 km",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_per_km",
+   "fieldtype": "Currency",
+   "label": "Cost / km",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expected_km_per_litre",
+   "fieldtype": "Float",
+   "label": "Expected km / Litre",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "anomaly_flag",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Anomaly Detected",
+   "read_only": 1
+  },
+  {
+   "fieldname": "anomaly_notes",
+   "fieldtype": "Small Text",
+   "label": "Anomaly Details",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Fuel Station / Supplier",
+   "options": "Supplier"
+  },
+  {
+   "depends_on": "eval:doc.fuel_source=='Company Tank'",
+   "fieldname": "fuel_warehouse",
+   "fieldtype": "Link",
+   "label": "Company Fuel Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "depends_on": "eval:doc.fuel_source=='Company Tank'",
+   "fieldname": "fuel_item",
+   "fieldtype": "Link",
+   "label": "Fuel Stock Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "receipt_reference",
+   "fieldtype": "Data",
+   "label": "Fuel Receipt / Slip No"
+  },
+  {
+   "fieldname": "stock_entry",
+   "fieldtype": "Link",
+   "label": "Stock Entry",
+   "options": "Stock Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "purchase_invoice",
+   "fieldtype": "Link",
+   "label": "Purchase Invoice",
+   "options": "Purchase Invoice",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Fuel Log",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Fuel Attendant",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Driver",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Fleet Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Accountant"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

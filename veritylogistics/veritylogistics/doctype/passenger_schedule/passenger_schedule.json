@@ -1,0 +1,159 @@
+{
+ "actions": [],
+ "autoname": "field:schedule_name",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "schedule_name",
+  "company",
+  "route",
+  "service_type",
+  "vehicle",
+  "col_1",
+  "departure_time",
+  "arrival_time",
+  "seating_capacity",
+  "enable_seat_management",
+  "default_driver",
+  "default_conductor",
+  "is_active",
+  "fares_sec",
+  "fare_rules"
+ ],
+ "fields": [
+  {
+   "fieldname": "schedule_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Schedule Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "route",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Route",
+   "options": "Logistics Route",
+   "reqd": 1
+  },
+  {
+   "default": "Intercity Bus",
+   "fieldname": "service_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Service Type",
+   "options": "Intercity Bus\nCommuter Omnibus\nShuttle\nSchool Transport\nEmployee Transport\nCharter"
+  },
+  {
+   "fieldname": "vehicle",
+   "fieldtype": "Link",
+   "label": "Default Vehicle",
+   "options": "Vehicle"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "departure_time",
+   "fieldtype": "Time",
+   "in_list_view": 1,
+   "label": "Scheduled Departure",
+   "reqd": 1
+  },
+  {
+   "fieldname": "arrival_time",
+   "fieldtype": "Time",
+   "label": "Scheduled Arrival"
+  },
+  {
+   "default": "50",
+   "fieldname": "seating_capacity",
+   "fieldtype": "Int",
+   "label": "Seating Capacity"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_seat_management",
+   "fieldtype": "Check",
+   "label": "Enable Allocated Seat Management"
+  },
+  {
+   "fieldname": "default_driver",
+   "fieldtype": "Link",
+   "label": "Default Driver",
+   "options": "Driver"
+  },
+  {
+   "fieldname": "default_conductor",
+   "fieldtype": "Link",
+   "label": "Default Conductor",
+   "options": "Driver"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  },
+  {
+   "fieldname": "fares_sec",
+   "fieldtype": "Section Break",
+   "label": "Fare Structure"
+  },
+  {
+   "fieldname": "fare_rules",
+   "fieldtype": "Table",
+   "label": "Fare Rules",
+   "options": "Passenger Fare Rule"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Passenger Schedule",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Transport Dispatcher",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Ticketing Officer"
+  },
+  {
+   "read": 1,
+   "role": "Conductor"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

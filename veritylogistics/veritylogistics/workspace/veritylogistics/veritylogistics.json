@@ -1,0 +1,412 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"vl_hdr_1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>VerityLogistics Overview</b></span>\",\"col\":12}},{\"id\":\"vl_nc_1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Available Vehicles\",\"col\":4}},{\"id\":\"vl_nc_2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Vehicles in Transit\",\"col\":4}},{\"id\":\"vl_nc_3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Active Bookings\",\"col\":4}},{\"id\":\"vl_nc_4\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Delayed Deliveries\",\"col\":4}},{\"id\":\"vl_nc_5\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Vehicles Under Maintenance\",\"col\":4}},{\"id\":\"vl_nc_6\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Delivered but Unbilled Loads\",\"col\":4}},{\"id\":\"vl_hdr_2\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Quick Actions</b></span>\",\"col\":12}},{\"id\":\"vl_sc_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"New Booking\",\"col\":3}},{\"id\":\"vl_sc_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Dispatch Trip\",\"col\":3}},{\"id\":\"vl_sc_3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Fleet Register\",\"col\":3}},{\"id\":\"vl_sc_4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Record Fuel\",\"col\":3}},{\"id\":\"vl_sc_5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Record Expense\",\"col\":3}},{\"id\":\"vl_sc_6\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Passenger Booking\",\"col\":3}},{\"id\":\"vl_sc_7\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Trip Profitability\",\"col\":3}},{\"id\":\"vl_hdr_3\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Operations & Masters</b></span>\",\"col\":12}},{\"id\":\"vl_cd_1\",\"type\":\"card\",\"data\":{\"card_name\":\"Freight & Dispatch\",\"col\":4}},{\"id\":\"vl_cd_2\",\"type\":\"card\",\"data\":{\"card_name\":\"Fleet & Maintenance\",\"col\":4}},{\"id\":\"vl_cd_3\",\"type\":\"card\",\"data\":{\"card_name\":\"Passenger Transport\",\"col\":4}},{\"id\":\"vl_cd_4\",\"type\":\"card\",\"data\":{\"card_name\":\"Fuel, Expenses & Advances\",\"col\":4}},{\"id\":\"vl_cd_5\",\"type\":\"card\",\"data\":{\"card_name\":\"Compliance & Incidents\",\"col\":4}},{\"id\":\"vl_cd_6\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports & Settings\",\"col\":4}}]",
+ "creation": "2026-12-28 18:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "truck",
+ "idx": 0,
+ "indicator_color": "blue",
+ "is_hidden": 0,
+ "label": "VerityLogistics",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Freight & Dispatch",
+   "link_count": 5,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Freight Booking",
+   "link_count": 0,
+   "link_to": "Freight Booking",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Transport Load",
+   "link_count": 0,
+   "link_to": "Transport Load",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Logistics Trip",
+   "link_count": 0,
+   "link_to": "Logistics Trip",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Proof of Delivery",
+   "link_count": 0,
+   "link_to": "Proof of Delivery",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Logistics Route",
+   "link_count": 0,
+   "link_to": "Logistics Route",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Fleet & Maintenance",
+   "link_count": 5,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Vehicle",
+   "link_count": 0,
+   "link_to": "Vehicle",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Trailer",
+   "link_count": 0,
+   "link_to": "Trailer",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Driver",
+   "link_count": 0,
+   "link_to": "Driver",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Fleet Maintenance Job",
+   "link_count": 0,
+   "link_to": "Fleet Maintenance Job",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Tyre",
+   "link_count": 0,
+   "link_to": "Tyre",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Passenger Transport",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Passenger Schedule",
+   "link_count": 0,
+   "link_to": "Passenger Schedule",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Passenger Booking",
+   "link_count": 0,
+   "link_to": "Passenger Booking",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Commuter Daily Shift",
+   "link_count": 0,
+   "link_to": "Commuter Daily Shift",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Fuel, Expenses & Advances",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Fuel Log",
+   "link_count": 0,
+   "link_to": "Fuel Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Transport Expense",
+   "link_count": 0,
+   "link_to": "Transport Expense",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Driver Advance",
+   "link_count": 0,
+   "link_to": "Driver Advance",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Compliance & Incidents",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Compliance Document",
+   "link_count": 0,
+   "link_to": "Compliance Document",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Vehicle Inspection",
+   "link_count": 0,
+   "link_to": "Vehicle Inspection",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Logistics Incident",
+   "link_count": 0,
+   "link_to": "Logistics Incident",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports & Settings",
+   "link_count": 7,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Logistics Settings",
+   "link_count": 0,
+   "link_to": "Logistics Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Logistics Company Settings",
+   "link_count": 0,
+   "link_to": "Logistics Company Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Transport Contract",
+   "link_count": 0,
+   "link_to": "Transport Contract",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Transport Rate Policy",
+   "link_count": 0,
+   "link_to": "Transport Rate Policy",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Trip Profitability",
+   "link_count": 0,
+   "link_to": "Trip Profitability",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Delivered but Unbilled Loads",
+   "link_count": 0,
+   "link_to": "Delivered but Unbilled Loads",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Outstanding Driver Advances",
+   "link_count": 0,
+   "link_to": "Outstanding Driver Advances",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "VerityLogistics",
+ "number_cards": [
+  {
+   "label": "Available Vehicles",
+   "number_card_name": "Available Vehicles"
+  },
+  {
+   "label": "Vehicles in Transit",
+   "number_card_name": "Vehicles in Transit"
+  },
+  {
+   "label": "Active Bookings",
+   "number_card_name": "Active Bookings"
+  },
+  {
+   "label": "Delayed Deliveries",
+   "number_card_name": "Delayed Deliveries"
+  },
+  {
+   "label": "Vehicles Under Maintenance",
+   "number_card_name": "Vehicles Under Maintenance"
+  },
+  {
+   "label": "Delivered but Unbilled Loads",
+   "number_card_name": "Delivered but Unbilled Loads"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 10,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "New",
+   "label": "New Booking",
+   "link_to": "Freight Booking",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Dispatch Trip",
+   "link_to": "Logistics Trip",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "label": "Fleet Register",
+   "link_to": "Vehicle",
+   "type": "DocType"
+  },
+  {
+   "color": "Yellow",
+   "doc_view": "New",
+   "label": "Record Fuel",
+   "link_to": "Fuel Log",
+   "type": "DocType"
+  },
+  {
+   "color": "Red",
+   "doc_view": "New",
+   "label": "Record Expense",
+   "link_to": "Transport Expense",
+   "type": "DocType"
+  },
+  {
+   "color": "Purple",
+   "doc_view": "New",
+   "label": "Passenger Booking",
+   "link_to": "Passenger Booking",
+   "type": "DocType"
+  },
+  {
+   "color": "Cyan",
+   "label": "Trip Profitability",
+   "link_to": "Trip Profitability",
+   "type": "Report"
+  }
+ ],
+ "title": "VerityLogistics"
+}

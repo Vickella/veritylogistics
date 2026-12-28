@@ -1,0 +1,434 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "branch",
+  "freight_booking",
+  "customer",
+  "customer_name",
+  "is_internal_operation",
+  "col_1",
+  "status",
+  "billing_status",
+  "is_delayed",
+  "current_trip",
+  "assigned_vehicle",
+  "is_subcontracted",
+  "assigned_transporter",
+  "cargo_sec",
+  "cargo_description",
+  "cargo_category",
+  "quantity",
+  "uom",
+  "gross_weight",
+  "tare_weight",
+  "net_weight",
+  "weight_uom",
+  "volume",
+  "packages",
+  "col_cargo2",
+  "route",
+  "loading_location",
+  "delivery_location",
+  "requested_loading",
+  "expected_delivery",
+  "actual_loading_date",
+  "actual_delivery_date",
+  "weighbridge_sec",
+  "weighbridge_ticket_no",
+  "loaded_weight",
+  "delivered_weight",
+  "weight_variance",
+  "shortage_qty",
+  "damaged_qty",
+  "finance_sec",
+  "pricing_basis",
+  "currency",
+  "exchange_rate",
+  "agreed_rate",
+  "additional_charges",
+  "total_amount",
+  "col_fin2",
+  "allocated_trip_cost",
+  "sales_invoice",
+  "proof_of_delivery"
+ ],
+ "fields": [
+  {
+   "default": "VL-LOD-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "VL-LOD-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch"
+  },
+  {
+   "fieldname": "freight_booking",
+   "fieldtype": "Link",
+   "label": "Freight Booking",
+   "options": "Freight Booking"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fetch_from": "customer.customer_name",
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Customer Name",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_internal_operation",
+   "fieldtype": "Check",
+   "label": "Internal Operation"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Load Status",
+   "options": "Draft\nQuoted\nBooked\nAwaiting Assignment\nAssigned\nAwaiting Loading\nPartially Loaded\nLoaded\nIn Transit\nPartially Delivered\nDelivered\nDelivery Confirmed\nCancelled\nFailed"
+  },
+  {
+   "default": "Not Billed",
+   "fieldname": "billing_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Billing Status",
+   "options": "Not Billed\nPartially Billed\nFully Billed\nCredited"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_delayed",
+   "fieldtype": "Check",
+   "label": "Delayed"
+  },
+  {
+   "fieldname": "current_trip",
+   "fieldtype": "Link",
+   "label": "Current Trip",
+   "options": "Logistics Trip"
+  },
+  {
+   "fieldname": "assigned_vehicle",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Assigned Vehicle",
+   "options": "Vehicle"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_subcontracted",
+   "fieldtype": "Check",
+   "label": "Subcontracted"
+  },
+  {
+   "depends_on": "eval:doc.is_subcontracted",
+   "fieldname": "assigned_transporter",
+   "fieldtype": "Link",
+   "label": "External Transporter",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "cargo_sec",
+   "fieldtype": "Section Break",
+   "label": "Cargo & Route"
+  },
+  {
+   "fieldname": "cargo_description",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Cargo Description",
+   "reqd": 1
+  },
+  {
+   "default": "General Cargo",
+   "fieldname": "cargo_category",
+   "fieldtype": "Data",
+   "label": "Cargo Category"
+  },
+  {
+   "default": "1",
+   "fieldname": "quantity",
+   "fieldtype": "Float",
+   "label": "Quantity"
+  },
+  {
+   "default": "Tonne",
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "gross_weight",
+   "fieldtype": "Float",
+   "label": "Gross Weight"
+  },
+  {
+   "fieldname": "tare_weight",
+   "fieldtype": "Float",
+   "label": "Tare Weight"
+  },
+  {
+   "fieldname": "net_weight",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Net Weight"
+  },
+  {
+   "default": "Tonne",
+   "fieldname": "weight_uom",
+   "fieldtype": "Link",
+   "label": "Weight UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "volume",
+   "fieldtype": "Float",
+   "label": "Volume (m3)"
+  },
+  {
+   "fieldname": "packages",
+   "fieldtype": "Int",
+   "label": "Packages"
+  },
+  {
+   "fieldname": "col_cargo2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "route",
+   "fieldtype": "Link",
+   "label": "Route",
+   "options": "Logistics Route"
+  },
+  {
+   "fieldname": "loading_location",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Origin",
+   "options": "Logistics Location",
+   "reqd": 1
+  },
+  {
+   "fieldname": "delivery_location",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Destination",
+   "options": "Logistics Location",
+   "reqd": 1
+  },
+  {
+   "fieldname": "requested_loading",
+   "fieldtype": "Date",
+   "label": "Requested Loading"
+  },
+  {
+   "fieldname": "expected_delivery",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Expected Delivery"
+  },
+  {
+   "fieldname": "actual_loading_date",
+   "fieldtype": "Datetime",
+   "label": "Actual Loading Date"
+  },
+  {
+   "fieldname": "actual_delivery_date",
+   "fieldtype": "Datetime",
+   "label": "Actual Delivery Date"
+  },
+  {
+   "fieldname": "weighbridge_sec",
+   "fieldtype": "Section Break",
+   "label": "Weighbridge & Delivery Variances"
+  },
+  {
+   "fieldname": "weighbridge_ticket_no",
+   "fieldtype": "Data",
+   "label": "Weighbridge Ticket No"
+  },
+  {
+   "fieldname": "loaded_weight",
+   "fieldtype": "Float",
+   "label": "Loaded Weight"
+  },
+  {
+   "fieldname": "delivered_weight",
+   "fieldtype": "Float",
+   "label": "Delivered Weight"
+  },
+  {
+   "fieldname": "weight_variance",
+   "fieldtype": "Float",
+   "label": "Weight Variance",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "shortage_qty",
+   "fieldtype": "Float",
+   "label": "Shortage Qty"
+  },
+  {
+   "default": "0",
+   "fieldname": "damaged_qty",
+   "fieldtype": "Float",
+   "label": "Damaged Qty"
+  },
+  {
+   "fieldname": "finance_sec",
+   "fieldtype": "Section Break",
+   "label": "Billing & Costing"
+  },
+  {
+   "default": "Tonnage",
+   "fieldname": "pricing_basis",
+   "fieldtype": "Data",
+   "label": "Pricing Basis"
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "default": "1",
+   "fieldname": "exchange_rate",
+   "fieldtype": "Float",
+   "label": "Exchange Rate"
+  },
+  {
+   "fieldname": "agreed_rate",
+   "fieldtype": "Currency",
+   "label": "Agreed Rate",
+   "options": "currency"
+  },
+  {
+   "fieldname": "additional_charges",
+   "fieldtype": "Currency",
+   "label": "Additional Charges",
+   "options": "currency"
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "label": "Total Revenue Amount",
+   "options": "currency"
+  },
+  {
+   "fieldname": "col_fin2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "allocated_trip_cost",
+   "fieldtype": "Currency",
+   "label": "Allocated Trip Cost",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Sales Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "proof_of_delivery",
+   "fieldtype": "Link",
+   "label": "Proof of Delivery",
+   "options": "Proof of Delivery",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Transport Load",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Transport Dispatcher",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Transport Operations User",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Driver",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Accountant",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Logistics Viewer"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

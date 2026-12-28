@@ -1,0 +1,344 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "branch",
+  "customer",
+  "customer_name",
+  "booking_date",
+  "transport_contract",
+  "is_internal_operation",
+  "col_1",
+  "status",
+  "route",
+  "loading_location",
+  "delivery_location",
+  "requested_loading_date",
+  "expected_delivery_date",
+  "cargo_sec",
+  "items",
+  "total_net_weight",
+  "total_volume",
+  "total_packages",
+  "col_cargo",
+  "special_handling_notes",
+  "requires_insurance",
+  "pricing_sec",
+  "rate_policy",
+  "pricing_basis",
+  "currency",
+  "exchange_rate",
+  "agreed_rate",
+  "additional_charges",
+  "col_price",
+  "base_freight_charge",
+  "estimated_revenue",
+  "billing_policy",
+  "rate_breakdown",
+  "dispatch_sec",
+  "is_subcontracted",
+  "assigned_vehicle",
+  "assigned_transporter"
+ ],
+ "fields": [
+  {
+   "default": "VL-BKG-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "VL-BKG-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fetch_from": "customer.customer_name",
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Customer Name",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "booking_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Booking Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "transport_contract",
+   "fieldtype": "Link",
+   "label": "Transport Contract",
+   "options": "Transport Contract"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_internal_operation",
+   "fieldtype": "Check",
+   "label": "Internal Transport Operation (No Customer Billing)"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nQuoted\nBooked\nIn Progress\nCompleted\nCancelled"
+  },
+  {
+   "fieldname": "route",
+   "fieldtype": "Link",
+   "label": "Route",
+   "options": "Logistics Route"
+  },
+  {
+   "fieldname": "loading_location",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Loading Location",
+   "options": "Logistics Location",
+   "reqd": 1
+  },
+  {
+   "fieldname": "delivery_location",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Delivery Location",
+   "options": "Logistics Location",
+   "reqd": 1
+  },
+  {
+   "fieldname": "requested_loading_date",
+   "fieldtype": "Date",
+   "label": "Requested Loading Date"
+  },
+  {
+   "fieldname": "expected_delivery_date",
+   "fieldtype": "Date",
+   "label": "Expected Delivery Date"
+  },
+  {
+   "fieldname": "cargo_sec",
+   "fieldtype": "Section Break",
+   "label": "Cargo Details"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Cargo Lines",
+   "options": "Freight Booking Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "total_net_weight",
+   "fieldtype": "Float",
+   "label": "Total Net Weight (Tonnes)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_volume",
+   "fieldtype": "Float",
+   "label": "Total Volume (m3)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_packages",
+   "fieldtype": "Int",
+   "label": "Total Packages",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_cargo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "special_handling_notes",
+   "fieldtype": "Small Text",
+   "label": "Special Handling / Delivery Notes"
+  },
+  {
+   "default": "0",
+   "fieldname": "requires_insurance",
+   "fieldtype": "Check",
+   "label": "Requires Cargo Insurance"
+  },
+  {
+   "fieldname": "pricing_sec",
+   "fieldtype": "Section Break",
+   "label": "Pricing & Billing Policy"
+  },
+  {
+   "fieldname": "rate_policy",
+   "fieldtype": "Link",
+   "label": "Rate Policy",
+   "options": "Transport Rate Policy"
+  },
+  {
+   "default": "Tonnage",
+   "fieldname": "pricing_basis",
+   "fieldtype": "Select",
+   "label": "Pricing Basis",
+   "options": "Fixed per Trip\nFixed per Load\nWeight\nTonnage\nLoaded Weight\nDelivered Weight\nQuantity\nVolume\nPackages\nContainers\nDistance\nWeight x Distance\nVehicle Type\nHourly\nDaily"
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "default": "1",
+   "fieldname": "exchange_rate",
+   "fieldtype": "Float",
+   "label": "Exchange Rate Snapshot"
+  },
+  {
+   "default": "0",
+   "fieldname": "agreed_rate",
+   "fieldtype": "Currency",
+   "label": "Agreed Rate",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "additional_charges",
+   "fieldtype": "Currency",
+   "label": "Additional Charges",
+   "options": "currency"
+  },
+  {
+   "fieldname": "col_price",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "base_freight_charge",
+   "fieldtype": "Currency",
+   "label": "Base Freight Charge",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "estimated_revenue",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Estimated Revenue",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "Per Load",
+   "fieldname": "billing_policy",
+   "fieldtype": "Select",
+   "label": "Billing Policy",
+   "options": "Per Booking\nPer Load\nPer Trip\nPer Completed Delivery\nConsolidated"
+  },
+  {
+   "fieldname": "rate_breakdown",
+   "fieldtype": "Small Text",
+   "label": "Rate Calculation Breakdown",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dispatch_sec",
+   "fieldtype": "Section Break",
+   "label": "Assignment & Subcontracting"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_subcontracted",
+   "fieldtype": "Check",
+   "label": "Subcontracted to External Transporter"
+  },
+  {
+   "fieldname": "assigned_vehicle",
+   "fieldtype": "Link",
+   "label": "Preferred / Assigned Vehicle",
+   "options": "Vehicle"
+  },
+  {
+   "depends_on": "eval:doc.is_subcontracted",
+   "fieldname": "assigned_transporter",
+   "fieldtype": "Link",
+   "label": "External Transporter",
+   "options": "Supplier"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Freight Booking",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Transport Dispatcher",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Transport Operations User",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Accountant"
+  },
+  {
+   "read": 1,
+   "role": "Logistics Viewer"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

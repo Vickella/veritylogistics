@@ -1,0 +1,400 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "branch",
+  "trip_type",
+  "status",
+  "is_subcontracted",
+  "external_transporter",
+  "col_1",
+  "vehicle",
+  "trailer",
+  "primary_driver",
+  "secondary_driver",
+  "conductor",
+  "route",
+  "project",
+  "schedule_sec",
+  "planned_departure",
+  "planned_arrival",
+  "actual_departure",
+  "actual_arrival",
+  "col_sched",
+  "planned_distance_km",
+  "actual_distance_km",
+  "start_odometer",
+  "end_odometer",
+  "empty_distance_km",
+  "loads_sec",
+  "loads",
+  "total_load_weight",
+  "stops_sec",
+  "stops",
+  "financials_sec",
+  "currency",
+  "cost_allocation_method",
+  "total_revenue",
+  "subcontractor_agreed_cost",
+  "total_fuel_cost",
+  "total_expense_cost",
+  "col_fin",
+  "total_direct_cost",
+  "allocated_overhead",
+  "contribution_margin",
+  "operating_profit",
+  "subcontractor_purchase_invoice",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "default": "VL-TRP-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "VL-TRP-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Branch / Depot",
+   "options": "Branch"
+  },
+  {
+   "default": "Freight",
+   "fieldname": "trip_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Trip Type",
+   "options": "Freight\nPassenger Scheduled\nPassenger Charter\nInternal Fleet\nEmpty Positioning"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Trip Status",
+   "options": "Draft\nPlanned\nAssigned\nReady for Dispatch\nDispatched\nIn Transit\nArrived\nUnloading\nCompleted\nClosed\nSuspended\nCancelled"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_subcontracted",
+   "fieldtype": "Check",
+   "label": "Subcontracted Trip"
+  },
+  {
+   "depends_on": "eval:doc.is_subcontracted",
+   "fieldname": "external_transporter",
+   "fieldtype": "Link",
+   "label": "External Transporter",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "vehicle",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Vehicle",
+   "options": "Vehicle"
+  },
+  {
+   "fieldname": "trailer",
+   "fieldtype": "Link",
+   "label": "Trailer",
+   "options": "Trailer"
+  },
+  {
+   "fieldname": "primary_driver",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Primary Driver",
+   "options": "Driver"
+  },
+  {
+   "fieldname": "secondary_driver",
+   "fieldtype": "Link",
+   "label": "Secondary / Relief Driver",
+   "options": "Driver"
+  },
+  {
+   "fieldname": "conductor",
+   "fieldtype": "Link",
+   "label": "Conductor / Assistant",
+   "options": "Driver"
+  },
+  {
+   "fieldname": "route",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Route",
+   "options": "Logistics Route"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project"
+  },
+  {
+   "fieldname": "schedule_sec",
+   "fieldtype": "Section Break",
+   "label": "Schedule & Distance"
+  },
+  {
+   "fieldname": "planned_departure",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Planned Departure"
+  },
+  {
+   "fieldname": "planned_arrival",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Planned Arrival"
+  },
+  {
+   "fieldname": "actual_departure",
+   "fieldtype": "Datetime",
+   "label": "Actual Departure"
+  },
+  {
+   "fieldname": "actual_arrival",
+   "fieldtype": "Datetime",
+   "label": "Actual Arrival"
+  },
+  {
+   "fieldname": "col_sched",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "planned_distance_km",
+   "fieldtype": "Float",
+   "label": "Planned Distance (km)"
+  },
+  {
+   "fieldname": "actual_distance_km",
+   "fieldtype": "Float",
+   "label": "Actual Distance (km)"
+  },
+  {
+   "fieldname": "start_odometer",
+   "fieldtype": "Float",
+   "label": "Start Odometer"
+  },
+  {
+   "fieldname": "end_odometer",
+   "fieldtype": "Float",
+   "label": "End Odometer"
+  },
+  {
+   "default": "0",
+   "fieldname": "empty_distance_km",
+   "fieldtype": "Float",
+   "label": "Empty Kilometres"
+  },
+  {
+   "fieldname": "loads_sec",
+   "fieldtype": "Section Break",
+   "label": "Loads & Consignments"
+  },
+  {
+   "fieldname": "loads",
+   "fieldtype": "Table",
+   "label": "Trip Loads",
+   "options": "Trip Load"
+  },
+  {
+   "fieldname": "total_load_weight",
+   "fieldtype": "Float",
+   "label": "Total Load Weight (Tonnes)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stops_sec",
+   "fieldtype": "Section Break",
+   "label": "Stops & Waypoints"
+  },
+  {
+   "fieldname": "stops",
+   "fieldtype": "Table",
+   "label": "Trip Stops",
+   "options": "Trip Stop"
+  },
+  {
+   "fieldname": "financials_sec",
+   "fieldtype": "Section Break",
+   "label": "Trip Revenue, Costs & Profitability"
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "default": "Weight",
+   "fieldname": "cost_allocation_method",
+   "fieldtype": "Select",
+   "label": "Shared Cost Allocation Method",
+   "options": "Weight\nVolume\nRevenue\nQuantity\nEqual"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_revenue",
+   "fieldtype": "Currency",
+   "label": "Total Revenue",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.is_subcontracted",
+   "fieldname": "subcontractor_agreed_cost",
+   "fieldtype": "Currency",
+   "label": "Subcontractor Agreed Cost",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_fuel_cost",
+   "fieldtype": "Currency",
+   "label": "Total Fuel Cost",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_expense_cost",
+   "fieldtype": "Currency",
+   "label": "Total Direct Expenses",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_fin",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_direct_cost",
+   "fieldtype": "Currency",
+   "label": "Total Direct Cost",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "allocated_overhead",
+   "fieldtype": "Currency",
+   "label": "Allocated Overhead",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "contribution_margin",
+   "fieldtype": "Currency",
+   "label": "Contribution Margin",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "operating_profit",
+   "fieldtype": "Currency",
+   "label": "Operating Profit",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "subcontractor_purchase_invoice",
+   "fieldtype": "Link",
+   "label": "Subcontractor Purchase Invoice",
+   "options": "Purchase Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Dispatch / Operational Remarks"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Logistics Trip",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Transport Dispatcher",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Transport Operations User",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Driver",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Conductor",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Accountant",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Logistics Viewer"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

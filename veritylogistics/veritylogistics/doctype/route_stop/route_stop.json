@@ -1,0 +1,70 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "stop_sequence",
+  "location",
+  "stop_type",
+  "distance_from_previous_km",
+  "estimated_duration_hours",
+  "is_border_crossing"
+ ],
+ "fields": [
+  {
+   "fieldname": "stop_sequence",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Sequence",
+   "reqd": 1
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Location",
+   "options": "Logistics Location",
+   "reqd": 1
+  },
+  {
+   "default": "Waypoint",
+   "fieldname": "stop_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Stop Type",
+   "options": "Origin\nWaypoint\nBus Stop\nBorder Post\nDestination"
+  },
+  {
+   "fieldname": "distance_from_previous_km",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Leg Distance (km)"
+  },
+  {
+   "fieldname": "estimated_duration_hours",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Leg Duration (hrs)"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_border_crossing",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Border Crossing"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Route Stop",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

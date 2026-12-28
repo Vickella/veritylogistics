@@ -1,0 +1,184 @@
+{
+ "actions": [],
+ "autoname": "field:registration_number",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "registration_number",
+  "fleet_number",
+  "trailer_type",
+  "ownership_type",
+  "company",
+  "external_transporter",
+  "asset",
+  "col_1",
+  "axle_configuration",
+  "load_capacity_weight",
+  "load_capacity_uom",
+  "volume_capacity",
+  "assigned_truck",
+  "current_location",
+  "operational_status",
+  "insurance_expiry",
+  "licence_expiry",
+  "is_active"
+ ],
+ "fields": [
+  {
+   "fieldname": "registration_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Trailer Registration",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "fleet_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Fleet Number"
+  },
+  {
+   "default": "Flatbed",
+   "fieldname": "trailer_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Trailer Type",
+   "options": "Flatbed\nBox / Dry Van\nRefrigerated\nTanker\nTipper\nLowbed\nSkeletal / Container\nInterlink Lead\nInterlink Follower\nCurtainsider"
+  },
+  {
+   "default": "Company Owned",
+   "fieldname": "ownership_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Ownership Type",
+   "options": "Company Owned\nLeased\nHired\nFinanced\nSubcontracted\nThird-Party Managed"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:['Subcontracted','Third-Party Managed','Hired'].includes(doc.ownership_type)",
+   "fieldname": "external_transporter",
+   "fieldtype": "Link",
+   "label": "External Transporter",
+   "options": "Supplier"
+  },
+  {
+   "depends_on": "eval:['Company Owned','Financed'].includes(doc.ownership_type)",
+   "fieldname": "asset",
+   "fieldtype": "Link",
+   "label": "Linked Asset",
+   "options": "Asset"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "axle_configuration",
+   "fieldtype": "Data",
+   "label": "Axle Configuration"
+  },
+  {
+   "fieldname": "load_capacity_weight",
+   "fieldtype": "Float",
+   "label": "Load Capacity Weight"
+  },
+  {
+   "default": "Tonne",
+   "fieldname": "load_capacity_uom",
+   "fieldtype": "Link",
+   "label": "Weight UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "volume_capacity",
+   "fieldtype": "Float",
+   "label": "Volume Capacity (m3)"
+  },
+  {
+   "fieldname": "assigned_truck",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Assigned Truck",
+   "options": "Vehicle"
+  },
+  {
+   "fieldname": "current_location",
+   "fieldtype": "Link",
+   "label": "Current Location",
+   "options": "Logistics Location"
+  },
+  {
+   "default": "Available",
+   "fieldname": "operational_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Operational Status",
+   "options": "Available\nReserved\nAssigned\nIn Transit\nUnder Maintenance\nOut of Service\nDecommissioned"
+  },
+  {
+   "fieldname": "insurance_expiry",
+   "fieldtype": "Date",
+   "label": "Insurance Expiry"
+  },
+  {
+   "fieldname": "licence_expiry",
+   "fieldtype": "Date",
+   "label": "Licence Expiry"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Trailer",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Fleet Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Dispatcher",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Operations User"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,260 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "schedule",
+  "trip",
+  "travel_date",
+  "booking_type",
+  "col_1",
+  "passenger_name",
+  "passenger_phone",
+  "customer",
+  "passenger_category",
+  "fare_class",
+  "seat_number",
+  "boarding_stop",
+  "alighting_stop",
+  "fare_sec",
+  "currency",
+  "fare_amount",
+  "discount_amount",
+  "net_amount",
+  "payment_method",
+  "payment_status",
+  "col_pay",
+  "status",
+  "refund_amount",
+  "sales_invoice"
+ ],
+ "fields": [
+  {
+   "default": "VL-TKT-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Ticket Series",
+   "options": "VL-TKT-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "schedule",
+   "fieldtype": "Link",
+   "label": "Passenger Schedule",
+   "options": "Passenger Schedule"
+  },
+  {
+   "fieldname": "trip",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Logistics Trip",
+   "options": "Logistics Trip",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "travel_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Travel Date",
+   "reqd": 1
+  },
+  {
+   "default": "Advance",
+   "fieldname": "booking_type",
+   "fieldtype": "Select",
+   "label": "Booking Type",
+   "options": "Advance\nWalk-In\nCharter"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "passenger_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Passenger Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "passenger_phone",
+   "fieldtype": "Data",
+   "label": "Phone Number"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer (Optional)",
+   "options": "Customer"
+  },
+  {
+   "default": "Adult",
+   "fieldname": "passenger_category",
+   "fieldtype": "Select",
+   "label": "Passenger Category",
+   "options": "Adult\nChild\nStudent\nSenior / Concession"
+  },
+  {
+   "default": "Standard",
+   "fieldname": "fare_class",
+   "fieldtype": "Select",
+   "label": "Fare Class",
+   "options": "Standard\nEconomy\nBusiness\nVIP"
+  },
+  {
+   "fieldname": "seat_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Seat Number"
+  },
+  {
+   "fieldname": "boarding_stop",
+   "fieldtype": "Link",
+   "label": "Boarding Stop",
+   "options": "Logistics Location"
+  },
+  {
+   "fieldname": "alighting_stop",
+   "fieldtype": "Link",
+   "label": "Destination Stop",
+   "options": "Logistics Location"
+  },
+  {
+   "fieldname": "fare_sec",
+   "fieldtype": "Section Break",
+   "label": "Fare & Payment"
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "fare_amount",
+   "fieldtype": "Currency",
+   "label": "Fare Amount",
+   "options": "currency",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "discount_amount",
+   "fieldtype": "Currency",
+   "label": "Discount Amount",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "net_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Net Amount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "Cash",
+   "fieldname": "payment_method",
+   "fieldtype": "Select",
+   "label": "Payment Method",
+   "options": "Cash\nMobile Money\nCard\nBank Transfer\nCredit Account"
+  },
+  {
+   "default": "Unpaid",
+   "fieldname": "payment_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Payment Status",
+   "options": "Unpaid\nPaid\nRefunded"
+  },
+  {
+   "fieldname": "col_pay",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Confirmed",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Ticket Status",
+   "options": "Confirmed\nBoarded\nCancelled\nRefunded"
+  },
+  {
+   "default": "0",
+   "fieldname": "refund_amount",
+   "fieldtype": "Currency",
+   "label": "Refund Amount",
+   "options": "currency"
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Sales Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Passenger Booking",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Ticketing Officer",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Conductor",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Dispatcher"
+  },
+  {
+   "read": 1,
+   "role": "Transport Accountant"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

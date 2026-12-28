@@ -1,0 +1,74 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "boarding_stop",
+  "alighting_stop",
+  "fare_class",
+  "adult_fare",
+  "child_fare",
+  "currency"
+ ],
+ "fields": [
+  {
+   "fieldname": "boarding_stop",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Boarding Stop",
+   "options": "Logistics Location",
+   "reqd": 1
+  },
+  {
+   "fieldname": "alighting_stop",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Alighting Stop",
+   "options": "Logistics Location",
+   "reqd": 1
+  },
+  {
+   "default": "Standard",
+   "fieldname": "fare_class",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Fare Class",
+   "options": "Standard\nEconomy\nBusiness\nVIP"
+  },
+  {
+   "fieldname": "adult_fare",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Adult Fare",
+   "options": "currency",
+   "reqd": 1
+  },
+  {
+   "fieldname": "child_fare",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Child / Concession Fare",
+   "options": "currency"
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Passenger Fare Rule",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

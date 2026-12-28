@@ -1,0 +1,15 @@
+{
+ "creation": "2026-12-28 18:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "document_type": "Transport Load",
+ "filters_json": "[[\"Transport Load\",\"status\",\"in\",[\"Delivered\",\"Delivery Confirmed\"],false],[\"Transport Load\",\"billing_status\",\"=\",\"Not Billed\",false],[\"Transport Load\",\"is_internal_operation\",\"=\",0,false]]",
+ "function": "Count",
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Delivered but Unbilled Loads",
+ "module": "VerityLogistics",
+ "name": "Delivered but Unbilled Loads",
+ "show_percentage_stats": 0,
+ "type": "Document Type"
+}

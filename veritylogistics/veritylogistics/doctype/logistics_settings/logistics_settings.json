@@ -1,0 +1,362 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "general_tab",
+  "default_company",
+  "default_currency",
+  "distance_uom",
+  "weight_uom",
+  "volume_uom",
+  "fuel_uom",
+  "col_gen",
+  "default_billing_policy",
+  "invoice_generation_policy",
+  "allow_overbooking_override",
+  "require_pod_for_invoicing",
+  "require_pre_trip_inspection",
+  "features_tab",
+  "enable_freight_transport",
+  "enable_passenger_transport",
+  "enable_fleet_management",
+  "enable_subcontracted_transport",
+  "enable_internal_transport",
+  "enable_passenger_ticketing",
+  "enable_seat_reservations",
+  "col_feat",
+  "enable_trailer_management",
+  "enable_fuel_management",
+  "enable_fuel_inventory",
+  "enable_maintenance_management",
+  "enable_tyre_management",
+  "enable_driver_advances",
+  "enable_route_scheduling",
+  "col_feat2",
+  "enable_proof_of_delivery",
+  "enable_customer_portal",
+  "enable_gps_integration",
+  "enable_cross_border",
+  "enable_cargo_insurance",
+  "enable_expense_approvals",
+  "enable_multi_currency",
+  "controls_tab",
+  "fuel_variance_tolerance_pct",
+  "weighbridge_variance_tolerance_pct",
+  "compliance_alert_days",
+  "col_ctrl",
+  "gps_provider",
+  "gps_api_endpoint",
+  "weighbridge_interface_mode"
+ ],
+ "fields": [
+  {
+   "fieldname": "general_tab",
+   "fieldtype": "Tab Break",
+   "label": "General"
+  },
+  {
+   "fieldname": "default_company",
+   "fieldtype": "Link",
+   "label": "Default Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "default_currency",
+   "fieldtype": "Link",
+   "label": "Default Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "distance_uom",
+   "fieldtype": "Link",
+   "label": "Distance UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "weight_uom",
+   "fieldtype": "Link",
+   "label": "Weight UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "volume_uom",
+   "fieldtype": "Link",
+   "label": "Volume UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "fuel_uom",
+   "fieldtype": "Link",
+   "label": "Fuel UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "col_gen",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Per Load",
+   "fieldname": "default_billing_policy",
+   "fieldtype": "Select",
+   "label": "Default Billing Policy",
+   "options": "Per Booking\nPer Load\nPer Trip\nPer Completed Delivery\nConsolidated"
+  },
+  {
+   "default": "Create Draft Invoice",
+   "fieldname": "invoice_generation_policy",
+   "fieldtype": "Select",
+   "label": "Invoice Generation Policy",
+   "options": "Create Draft Invoice\nSubmit Automatically\nManual Only"
+  },
+  {
+   "default": "0",
+   "fieldname": "allow_overbooking_override",
+   "fieldtype": "Check",
+   "label": "Allow Capacity Override (Manager Only)"
+  },
+  {
+   "default": "1",
+   "fieldname": "require_pod_for_invoicing",
+   "fieldtype": "Check",
+   "label": "Require POD Before Invoicing"
+  },
+  {
+   "default": "0",
+   "fieldname": "require_pre_trip_inspection",
+   "fieldtype": "Check",
+   "label": "Require Pre-Trip Inspection Before Dispatch"
+  },
+  {
+   "fieldname": "features_tab",
+   "fieldtype": "Tab Break",
+   "label": "Enabled Features"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_freight_transport",
+   "fieldtype": "Check",
+   "label": "Freight Transportation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_passenger_transport",
+   "fieldtype": "Check",
+   "label": "Passenger Transportation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_fleet_management",
+   "fieldtype": "Check",
+   "label": "Fleet Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_subcontracted_transport",
+   "fieldtype": "Check",
+   "label": "Subcontracted Transportation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_internal_transport",
+   "fieldtype": "Check",
+   "label": "Internal Transport Operations"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_passenger_ticketing",
+   "fieldtype": "Check",
+   "label": "Passenger Ticketing"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_seat_reservations",
+   "fieldtype": "Check",
+   "label": "Seat Reservations"
+  },
+  {
+   "fieldname": "col_feat",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_trailer_management",
+   "fieldtype": "Check",
+   "label": "Trailer Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_fuel_management",
+   "fieldtype": "Check",
+   "label": "Fuel Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_fuel_inventory",
+   "fieldtype": "Check",
+   "label": "Fuel Inventory Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_maintenance_management",
+   "fieldtype": "Check",
+   "label": "Maintenance Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_tyre_management",
+   "fieldtype": "Check",
+   "label": "Tyre Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_driver_advances",
+   "fieldtype": "Check",
+   "label": "Driver Advances and Settlements"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_route_scheduling",
+   "fieldtype": "Check",
+   "label": "Route Scheduling"
+  },
+  {
+   "fieldname": "col_feat2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_proof_of_delivery",
+   "fieldtype": "Check",
+   "label": "Proof of Delivery"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_customer_portal",
+   "fieldtype": "Check",
+   "label": "Customer Tracking Portal"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_gps_integration",
+   "fieldtype": "Check",
+   "label": "GPS Integration"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_cross_border",
+   "fieldtype": "Check",
+   "label": "Cross-Border Transportation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_cargo_insurance",
+   "fieldtype": "Check",
+   "label": "Cargo Insurance"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_expense_approvals",
+   "fieldtype": "Check",
+   "label": "Expense Approvals"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_multi_currency",
+   "fieldtype": "Check",
+   "label": "Multi-Currency Operations"
+  },
+  {
+   "fieldname": "controls_tab",
+   "fieldtype": "Tab Break",
+   "label": "Controls & Integrations"
+  },
+  {
+   "default": "15",
+   "fieldname": "fuel_variance_tolerance_pct",
+   "fieldtype": "Percent",
+   "label": "Fuel Variance Tolerance (%)"
+  },
+  {
+   "default": "2",
+   "fieldname": "weighbridge_variance_tolerance_pct",
+   "fieldtype": "Percent",
+   "label": "Weighbridge Variance Tolerance (%)"
+  },
+  {
+   "default": "30,14,7",
+   "fieldname": "compliance_alert_days",
+   "fieldtype": "Data",
+   "label": "Compliance Alert Days (comma-separated)"
+  },
+  {
+   "fieldname": "col_ctrl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "None",
+   "fieldname": "gps_provider",
+   "fieldtype": "Select",
+   "label": "GPS Provider",
+   "options": "None\nGeneric Webhook\nTraccar\nCustom API"
+  },
+  {
+   "depends_on": "eval:doc.enable_gps_integration",
+   "fieldname": "gps_api_endpoint",
+   "fieldtype": "Data",
+   "label": "GPS API Endpoint"
+  },
+  {
+   "default": "Manual / API",
+   "fieldname": "weighbridge_interface_mode",
+   "fieldtype": "Select",
+   "label": "Weighbridge Interface Mode",
+   "options": "Manual / API\nSerial Bridge\nWebhook"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Logistics Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Operations User"
+  },
+  {
+   "read": 1,
+   "role": "Transport Dispatcher"
+  },
+  {
+   "read": 1,
+   "role": "Fleet Manager"
+  },
+  {
+   "read": 1,
+   "role": "Transport Accountant"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

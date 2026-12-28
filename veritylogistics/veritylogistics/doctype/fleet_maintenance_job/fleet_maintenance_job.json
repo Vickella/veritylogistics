@@ -1,0 +1,277 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "asset_type",
+  "vehicle",
+  "trailer",
+  "maintenance_type",
+  "status",
+  "col_1",
+  "scheduled_date",
+  "start_date",
+  "completion_date",
+  "odometer_at_service",
+  "service_provider_type",
+  "external_workshop",
+  "defects_sec",
+  "defects_reported",
+  "parts",
+  "costs_sec",
+  "currency",
+  "parts_cost",
+  "labour_cost",
+  "external_service_cost",
+  "total_cost",
+  "col_cost",
+  "is_capital_expenditure",
+  "stock_entry",
+  "purchase_invoice",
+  "next_service_odometer",
+  "next_service_date"
+ ],
+ "fields": [
+  {
+   "default": "VL-MNT-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "VL-MNT-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "default": "Vehicle",
+   "fieldname": "asset_type",
+   "fieldtype": "Select",
+   "label": "Asset Type",
+   "options": "Vehicle\nTrailer"
+  },
+  {
+   "depends_on": "eval:doc.asset_type=='Vehicle'",
+   "fieldname": "vehicle",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Vehicle",
+   "options": "Vehicle"
+  },
+  {
+   "depends_on": "eval:doc.asset_type=='Trailer'",
+   "fieldname": "trailer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Trailer",
+   "options": "Trailer"
+  },
+  {
+   "default": "Preventive Maintenance",
+   "fieldname": "maintenance_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Maintenance Type",
+   "options": "Preventive Maintenance\nScheduled Servicing\nCorrective Maintenance\nBreakdown Repair\nInspection\nLubrication\nAccident Repair"
+  },
+  {
+   "default": "Scheduled",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Scheduled\nIn Progress\nAwaiting Parts\nCompleted\nCancelled"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "scheduled_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Scheduled Date"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Datetime",
+   "label": "Workshop Start"
+  },
+  {
+   "fieldname": "completion_date",
+   "fieldtype": "Datetime",
+   "label": "Completion Date"
+  },
+  {
+   "fieldname": "odometer_at_service",
+   "fieldtype": "Float",
+   "label": "Odometer at Service"
+  },
+  {
+   "default": "Internal Workshop",
+   "fieldname": "service_provider_type",
+   "fieldtype": "Select",
+   "label": "Service Provider",
+   "options": "Internal Workshop\nExternal Service Provider"
+  },
+  {
+   "depends_on": "eval:doc.service_provider_type=='External Service Provider'",
+   "fieldname": "external_workshop",
+   "fieldtype": "Link",
+   "label": "External Workshop (Supplier)",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "defects_sec",
+   "fieldtype": "Section Break",
+   "label": "Defects & Spare Parts"
+  },
+  {
+   "fieldname": "defects_reported",
+   "fieldtype": "Small Text",
+   "label": "Defects / Work Scope"
+  },
+  {
+   "fieldname": "parts",
+   "fieldtype": "Table",
+   "label": "Spare Parts Consumed",
+   "options": "Maintenance Part Item"
+  },
+  {
+   "fieldname": "costs_sec",
+   "fieldtype": "Section Break",
+   "label": "Costs & Next Service"
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "parts_cost",
+   "fieldtype": "Currency",
+   "label": "Parts Cost",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "labour_cost",
+   "fieldtype": "Currency",
+   "label": "Labour Cost",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "external_service_cost",
+   "fieldtype": "Currency",
+   "label": "External Service Cost",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_cost",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total Cost",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_cost",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_capital_expenditure",
+   "fieldtype": "Check",
+   "label": "Qualifying Capital Expenditure"
+  },
+  {
+   "fieldname": "stock_entry",
+   "fieldtype": "Link",
+   "label": "Parts Stock Entry",
+   "options": "Stock Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "purchase_invoice",
+   "fieldtype": "Link",
+   "label": "External Purchase Invoice",
+   "options": "Purchase Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "next_service_odometer",
+   "fieldtype": "Int",
+   "label": "Next Service Odometer"
+  },
+  {
+   "fieldname": "next_service_date",
+   "fieldtype": "Date",
+   "label": "Next Service Date"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Fleet Maintenance Job",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Workshop Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Maintenance Technician",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Fleet Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Accountant"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

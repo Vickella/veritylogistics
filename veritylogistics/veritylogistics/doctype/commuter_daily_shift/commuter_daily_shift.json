@@ -1,0 +1,273 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "shift_date",
+  "vehicle",
+  "driver",
+  "conductor",
+  "route",
+  "col_1",
+  "number_of_trips",
+  "passenger_count",
+  "standard_fare",
+  "expected_revenue",
+  "cash_collected",
+  "electronic_collected",
+  "total_collections",
+  "expenses_sec",
+  "currency",
+  "fuel_cost",
+  "daily_operating_expenses",
+  "driver_remittance",
+  "cash_variance",
+  "net_profit",
+  "col_2",
+  "status",
+  "customer",
+  "sales_invoice",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "default": "VL-CDS-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "VL-CDS-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "shift_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Shift Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "vehicle",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Vehicle",
+   "options": "Vehicle",
+   "reqd": 1
+  },
+  {
+   "fieldname": "driver",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Driver",
+   "options": "Driver",
+   "reqd": 1
+  },
+  {
+   "fieldname": "conductor",
+   "fieldtype": "Link",
+   "label": "Conductor",
+   "options": "Driver"
+  },
+  {
+   "fieldname": "route",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Route",
+   "options": "Logistics Route",
+   "reqd": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "number_of_trips",
+   "fieldtype": "Int",
+   "label": "Number of Trips"
+  },
+  {
+   "default": "0",
+   "fieldname": "passenger_count",
+   "fieldtype": "Int",
+   "label": "Passenger Count"
+  },
+  {
+   "default": "0",
+   "fieldname": "standard_fare",
+   "fieldtype": "Currency",
+   "label": "Standard Fare",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "expected_revenue",
+   "fieldtype": "Currency",
+   "label": "Expected Revenue",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "cash_collected",
+   "fieldtype": "Currency",
+   "label": "Cash Collected",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "electronic_collected",
+   "fieldtype": "Currency",
+   "label": "Electronic / Mobile Collected",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_collections",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total Collections",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expenses_sec",
+   "fieldtype": "Section Break",
+   "label": "Expenses, Remittance & Variance"
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "fuel_cost",
+   "fieldtype": "Currency",
+   "label": "Fuel Cost",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "daily_operating_expenses",
+   "fieldtype": "Currency",
+   "label": "Daily Operating Expenses",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "driver_remittance",
+   "fieldtype": "Currency",
+   "label": "Net Driver / Operator Remittance",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "cash_variance",
+   "fieldtype": "Currency",
+   "label": "Cash Variance (Shortage / Overage)",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "net_profit",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Daily Net Profit",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Draft\nSubmitted\nSettled"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Walk-In / Cash Customer",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Consolidated Sales Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Commuter Daily Shift",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Conductor",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Driver",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Transport Operations User",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Accountant",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

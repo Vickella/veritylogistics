@@ -1,0 +1,168 @@
+{
+ "actions": [],
+ "autoname": "field:route_name",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "route_name",
+  "origin",
+  "destination",
+  "route_type",
+  "is_cross_border",
+  "col_1",
+  "planned_distance_km",
+  "estimated_duration_hours",
+  "expected_fuel_litres",
+  "estimated_toll_cost",
+  "currency",
+  "is_active",
+  "stops_sec",
+  "stops",
+  "notes_sec",
+  "border_requirements"
+ ],
+ "fields": [
+  {
+   "fieldname": "route_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Route Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "origin",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Origin",
+   "options": "Logistics Location",
+   "reqd": 1
+  },
+  {
+   "fieldname": "destination",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Destination",
+   "options": "Logistics Location",
+   "reqd": 1
+  },
+  {
+   "default": "Long Distance",
+   "fieldname": "route_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Route Type",
+   "options": "Local\nLong Distance\nCross-Border\nCommuter\nCharter"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_cross_border",
+   "fieldtype": "Check",
+   "label": "Is Cross-Border"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "planned_distance_km",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Planned Distance (km)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "estimated_duration_hours",
+   "fieldtype": "Float",
+   "label": "Estimated Duration (Hours)"
+  },
+  {
+   "fieldname": "expected_fuel_litres",
+   "fieldtype": "Float",
+   "label": "Expected Fuel Consumption (Litres)"
+  },
+  {
+   "fieldname": "estimated_toll_cost",
+   "fieldtype": "Currency",
+   "label": "Estimated Toll Cost",
+   "options": "currency"
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  },
+  {
+   "fieldname": "stops_sec",
+   "fieldtype": "Section Break",
+   "label": "Intermediate Stops & Legs"
+  },
+  {
+   "fieldname": "stops",
+   "fieldtype": "Table",
+   "label": "Route Stops",
+   "options": "Route Stop"
+  },
+  {
+   "fieldname": "notes_sec",
+   "fieldtype": "Section Break",
+   "label": "Border & Operating Notes"
+  },
+  {
+   "fieldname": "border_requirements",
+   "fieldtype": "Small Text",
+   "label": "Border Crossing & Permit Requirements"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Logistics Route",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Transport Dispatcher",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Operations User"
+  },
+  {
+   "read": 1,
+   "role": "Driver"
+  },
+  {
+   "read": 1,
+   "role": "Ticketing Officer"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

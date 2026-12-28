@@ -1,0 +1,318 @@
+{
+ "actions": [],
+ "autoname": "field:company",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "default_branch",
+  "default_cost_center",
+  "default_fuel_warehouse",
+  "col_1",
+  "default_income_account",
+  "passenger_income_account",
+  "brokerage_income_account",
+  "default_expense_account",
+  "fuel_expense_account",
+  "subcontractor_expense_account",
+  "driver_advance_account",
+  "default_cash_account",
+  "default_bank_account",
+  "items_sec",
+  "default_freight_item",
+  "default_passenger_item",
+  "default_subcontract_item",
+  "col_items",
+  "default_billing_policy",
+  "invoice_generation_policy",
+  "fuel_variance_tolerance_pct",
+  "features_sec",
+  "enable_freight_transport",
+  "enable_passenger_transport",
+  "enable_fleet_management",
+  "enable_subcontracted_transport",
+  "enable_internal_transport",
+  "col_f2",
+  "enable_passenger_ticketing",
+  "enable_seat_reservations",
+  "enable_trailer_management",
+  "enable_fuel_management",
+  "enable_fuel_inventory",
+  "col_f3",
+  "enable_maintenance_management",
+  "enable_tyre_management",
+  "enable_driver_advances",
+  "enable_proof_of_delivery",
+  "enable_expense_approvals"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "default_branch",
+   "fieldtype": "Link",
+   "label": "Default Branch",
+   "options": "Branch"
+  },
+  {
+   "fieldname": "default_cost_center",
+   "fieldtype": "Link",
+   "label": "Default Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "fieldname": "default_fuel_warehouse",
+   "fieldtype": "Link",
+   "label": "Default Fuel Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_income_account",
+   "fieldtype": "Link",
+   "label": "Freight Income Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "passenger_income_account",
+   "fieldtype": "Link",
+   "label": "Passenger Income Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "brokerage_income_account",
+   "fieldtype": "Link",
+   "label": "Brokerage Income Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "default_expense_account",
+   "fieldtype": "Link",
+   "label": "Default Transport Expense Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "fuel_expense_account",
+   "fieldtype": "Link",
+   "label": "Fuel Expense Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "subcontractor_expense_account",
+   "fieldtype": "Link",
+   "label": "Subcontractor Expense Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "driver_advance_account",
+   "fieldtype": "Link",
+   "label": "Driver Advance Clearing Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "default_cash_account",
+   "fieldtype": "Link",
+   "label": "Default Cash Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "default_bank_account",
+   "fieldtype": "Link",
+   "label": "Default Bank Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "items_sec",
+   "fieldtype": "Section Break",
+   "label": "Service Items & Policies"
+  },
+  {
+   "fieldname": "default_freight_item",
+   "fieldtype": "Link",
+   "label": "Default Freight Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "default_passenger_item",
+   "fieldtype": "Link",
+   "label": "Default Passenger Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "default_subcontract_item",
+   "fieldtype": "Link",
+   "label": "Default Subcontract Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "col_items",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Per Load",
+   "fieldname": "default_billing_policy",
+   "fieldtype": "Select",
+   "label": "Default Billing Policy",
+   "options": "Per Booking\nPer Load\nPer Trip\nPer Completed Delivery\nConsolidated"
+  },
+  {
+   "default": "Create Draft Invoice",
+   "fieldname": "invoice_generation_policy",
+   "fieldtype": "Select",
+   "label": "Invoice Generation Policy",
+   "options": "Create Draft Invoice\nSubmit Automatically\nManual Only"
+  },
+  {
+   "default": "15",
+   "fieldname": "fuel_variance_tolerance_pct",
+   "fieldtype": "Percent",
+   "label": "Fuel Variance Tolerance (%)"
+  },
+  {
+   "fieldname": "features_sec",
+   "fieldtype": "Section Break",
+   "label": "Company Enabled Features"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_freight_transport",
+   "fieldtype": "Check",
+   "label": "Freight Transportation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_passenger_transport",
+   "fieldtype": "Check",
+   "label": "Passenger Transportation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_fleet_management",
+   "fieldtype": "Check",
+   "label": "Fleet Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_subcontracted_transport",
+   "fieldtype": "Check",
+   "label": "Subcontracted Transportation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_internal_transport",
+   "fieldtype": "Check",
+   "label": "Internal Transport Operations"
+  },
+  {
+   "fieldname": "col_f2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_passenger_ticketing",
+   "fieldtype": "Check",
+   "label": "Passenger Ticketing"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_seat_reservations",
+   "fieldtype": "Check",
+   "label": "Seat Reservations"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_trailer_management",
+   "fieldtype": "Check",
+   "label": "Trailer Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_fuel_management",
+   "fieldtype": "Check",
+   "label": "Fuel Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_fuel_inventory",
+   "fieldtype": "Check",
+   "label": "Fuel Inventory Management"
+  },
+  {
+   "fieldname": "col_f3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_maintenance_management",
+   "fieldtype": "Check",
+   "label": "Maintenance Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_tyre_management",
+   "fieldtype": "Check",
+   "label": "Tyre Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_driver_advances",
+   "fieldtype": "Check",
+   "label": "Driver Advances"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_proof_of_delivery",
+   "fieldtype": "Check",
+   "label": "Proof of Delivery"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_expense_approvals",
+   "fieldtype": "Check",
+   "label": "Expense Approvals"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Logistics Company Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Accountant"
+  },
+  {
+   "read": 1,
+   "role": "Transport Operations User"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

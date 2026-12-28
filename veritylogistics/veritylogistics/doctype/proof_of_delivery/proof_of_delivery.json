@@ -1,0 +1,229 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "transport_load",
+  "trip",
+  "customer",
+  "delivery_location",
+  "col_1",
+  "delivery_datetime",
+  "recipient_name",
+  "recipient_id_or_phone",
+  "is_partial_delivery",
+  "weighbridge_ticket_no",
+  "qty_sec",
+  "expected_quantity",
+  "delivered_quantity",
+  "shortage_quantity",
+  "damaged_quantity",
+  "rejected_quantity",
+  "col_2",
+  "gps_latitude",
+  "gps_longitude",
+  "receiver_acknowledgement",
+  "attachment",
+  "remarks",
+  "status"
+ ],
+ "fields": [
+  {
+   "default": "VL-POD-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "VL-POD-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "transport_load",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Transport Load",
+   "options": "Transport Load",
+   "reqd": 1
+  },
+  {
+   "fieldname": "trip",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Logistics Trip",
+   "options": "Logistics Trip"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "delivery_location",
+   "fieldtype": "Link",
+   "label": "Delivery Location",
+   "options": "Logistics Location"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Now",
+   "fieldname": "delivery_datetime",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Delivery Date & Time",
+   "reqd": 1
+  },
+  {
+   "fieldname": "recipient_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Recipient Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "recipient_id_or_phone",
+   "fieldtype": "Data",
+   "label": "Recipient Phone / ID"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_partial_delivery",
+   "fieldtype": "Check",
+   "label": "Partial Delivery"
+  },
+  {
+   "fieldname": "weighbridge_ticket_no",
+   "fieldtype": "Data",
+   "label": "Weighbridge Ticket No"
+  },
+  {
+   "fieldname": "qty_sec",
+   "fieldtype": "Section Break",
+   "label": "Delivered Quantities & Discrepancies"
+  },
+  {
+   "fieldname": "expected_quantity",
+   "fieldtype": "Float",
+   "label": "Expected Quantity / Weight"
+  },
+  {
+   "fieldname": "delivered_quantity",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Delivered Quantity / Weight",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "shortage_quantity",
+   "fieldtype": "Float",
+   "label": "Shortage Quantity"
+  },
+  {
+   "default": "0",
+   "fieldname": "damaged_quantity",
+   "fieldtype": "Float",
+   "label": "Damaged Quantity"
+  },
+  {
+   "default": "0",
+   "fieldname": "rejected_quantity",
+   "fieldtype": "Float",
+   "label": "Rejected Quantity"
+  },
+  {
+   "fieldname": "col_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gps_latitude",
+   "fieldtype": "Float",
+   "label": "GPS Latitude",
+   "precision": "6"
+  },
+  {
+   "fieldname": "gps_longitude",
+   "fieldtype": "Float",
+   "label": "GPS Longitude",
+   "precision": "6"
+  },
+  {
+   "default": "1",
+   "fieldname": "receiver_acknowledgement",
+   "fieldtype": "Check",
+   "label": "Receiver Acknowledged"
+  },
+  {
+   "fieldname": "attachment",
+   "fieldtype": "Attach",
+   "label": "Signed Delivery Note / Photo"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "default": "Confirmed",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "POD Status",
+   "options": "Draft\nConfirmed\nDisputed"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Proof of Delivery",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Logistics Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Transport Dispatcher",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Driver",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Transport Accountant"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
