@@ -80,7 +80,12 @@ frappe.pages["passenger-ticketing"].on_page_load = function (wrapper) {
         $container.find(".vl-fare").text(`${t.currency || "USD"} ${flt(t.default_fare, 2)}`);
         $container.find(".vl-cap").text(`${t.tickets_sold || 0} / ${t.seating_capacity || 0}`);
         $container.find(".vl-avail").text(t.available_capacity || 0);
-        $container.find(".vl-tstatus").text(t.ticketing_status || "Not Opened");
+        const st = t.ticketing_status || "Not Opened";
+        $container.find(".vl-tstatus").text(st);
+        const isClosed = ["Manually Closed", "Sold Out / Automatically Closed", "Cancelled"].includes(st);
+        const isFull = st === "Full Capacity";
+        $container.find(".vl-sell-btn").prop("disabled", isClosed || isFull);
+        $container.find(".vl-close-shift-btn").prop("disabled", isClosed || st === "Not Opened");
     }
 
     $container.find(".vl-trip-select").on("change", renderSelectedTrip);

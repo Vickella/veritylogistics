@@ -1,0 +1,18 @@
+{
+ "add_total_row": 1,
+ "columns": [],
+ "creation": "2026-12-29 02:00:00.000000",
+ "doctype": "Report",
+ "is_standard": "Yes",
+ "module": "VerityLogistics",
+ "name": "Passenger Occupancy Report",
+ "ref_doctype": "Logistics Trip",
+ "report_name": "Passenger Occupancy Report",
+ "report_type": "Script Report",
+ "roles": [
+  {"role": "System Manager"},
+  {"role": "Logistics Manager"},
+  {"role": "Passenger Transport Manager"},
+  {"role": "Conductor"}
+ ]
+}

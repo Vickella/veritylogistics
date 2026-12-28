@@ -1,0 +1,53 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-29 01:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "trip",
+  "passenger_booking",
+  "event_type",
+  "event_datetime",
+  "col_1",
+  "stop_location",
+  "intended_destination",
+  "passenger_count",
+  "onboard_after_event",
+  "available_capacity_after_event",
+  "conductor"
+ ],
+ "fields": [
+  {"default": "VL-PBE-.YYYY.-.#####", "fieldname": "naming_series", "fieldtype": "Select", "label": "Series", "options": "VL-PBE-.YYYY.-.#####", "reqd": 1},
+  {"fieldname": "company", "fieldtype": "Link", "in_standard_filter": 1, "label": "Company", "options": "Company", "reqd": 1},
+  {"fieldname": "trip", "fieldtype": "Link", "in_list_view": 1, "in_standard_filter": 1, "label": "Logistics Trip", "options": "Logistics Trip", "reqd": 1},
+  {"fieldname": "passenger_booking", "fieldtype": "Link", "label": "Passenger Booking", "options": "Passenger Booking"},
+  {"fieldname": "event_type", "fieldtype": "Select", "in_list_view": 1, "in_standard_filter": 1, "label": "Event Type", "options": "Pickup\nDrop-off", "reqd": 1},
+  {"default": "Now", "fieldname": "event_datetime", "fieldtype": "Datetime", "in_list_view": 1, "label": "Event Time", "reqd": 1},
+  {"fieldname": "col_1", "fieldtype": "Column Break"},
+  {"fieldname": "stop_location", "fieldtype": "Link", "in_list_view": 1, "label": "Stop Location", "options": "Logistics Location"},
+  {"fieldname": "intended_destination", "fieldtype": "Link", "label": "Intended Destination", "options": "Logistics Location"},
+  {"default": "1", "fieldname": "passenger_count", "fieldtype": "Int", "in_list_view": 1, "label": "Passenger Count", "reqd": 1},
+  {"fieldname": "onboard_after_event", "fieldtype": "Int", "label": "Onboard After Event", "read_only": 1},
+  {"fieldname": "available_capacity_after_event", "fieldtype": "Int", "label": "Available Capacity After Event", "read_only": 1},
+  {"fieldname": "conductor", "fieldtype": "Link", "label": "Conductor", "options": "Driver"}
+ ],
+ "links": [],
+ "modified": "2026-12-29 01:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "Passenger Boarding Event",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "read": 1, "write": 1, "role": "System Manager"},
+  {"create": 1, "read": 1, "write": 1, "role": "Logistics Manager"},
+  {"create": 1, "read": 1, "write": 1, "role": "Passenger Transport Manager"},
+  {"create": 1, "read": 1, "write": 1, "role": "Conductor"},
+  {"create": 1, "read": 1, "write": 1, "role": "Ticketing Officer"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

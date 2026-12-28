@@ -1,7 +1,40 @@
+import os
+
 import frappe
 from veritylogistics.setup.custom_fields import setup_custom_fields
 from veritylogistics.setup.master_data import seed_master_data
 from veritylogistics.setup.roles import create_roles
+
+_POS_TAG_START = "<!-- veritylogistics-pos-integration:start -->"
+_POS_TAG_END = "<!-- veritylogistics-pos-integration:end -->"
+_POS_SNIPPET = (
+    f"{_POS_TAG_START}\n"
+    "  {% if 'veritylogistics' in frappe.get_installed_apps() %}\n"
+    '  <link rel="stylesheet" href="/assets/veritylogistics/css/veritypos_passenger.css">\n'
+    '  <script defer src="/assets/veritylogistics/js/veritypos_passenger.js"></script>\n'
+    "  {% endif %}\n"
+    f"  {_POS_TAG_END}"
+)
+
+
+def _sync_pos_next_passenger_hook():
+    """Idempotently register VerityLogistics Passenger POS bundle inside pos_next /pos."""
+    if "pos_next" not in frappe.get_installed_apps():
+        return
+    try:
+        pos_html = frappe.get_app_path("pos_next", "www", "pos.html")
+    except Exception:
+        return
+    if not os.path.exists(pos_html):
+        return
+    with open(pos_html, "r", encoding="utf-8") as f:
+        content = f.read()
+    if _POS_TAG_START in content:
+        return
+    if "</body>" in content:
+        updated = content.replace("</body>", f"{_POS_SNIPPET}\n</body>", 1)
+        with open(pos_html, "w", encoding="utf-8") as f:
+            f.write(updated)
 
 
 def after_install():
@@ -9,6 +42,7 @@ def after_install():
     create_roles()
     setup_custom_fields()
     seed_master_data()
+    _sync_pos_next_passenger_hook()
     frappe.db.commit()
 
 
@@ -55,4 +89,5 @@ def after_migrate():
     setup_custom_fields()
     seed_master_data()
     _cleanup_legacy_workspaces()
+    _sync_pos_next_passenger_hook()
     _backfill_human_readable_titles()

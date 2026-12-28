@@ -1,0 +1,29 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 01:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": ["route"],
+ "fields": [
+  {
+   "fieldname": "route",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Route",
+   "options": "Logistics Route",
+   "reqd": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-29 01:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityLogistics",
+ "name": "POS Profile Permitted Route",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

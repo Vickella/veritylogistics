@@ -38,16 +38,22 @@
   "passenger_schedule",
   "passenger_trip_status",
   "ticketing_status",
+  "capacity_management_policy",
   "seating_capacity",
   "seats_reserved",
   "tickets_sold",
   "passengers_boarded",
+  "passengers_alighted",
+  "current_onboard_passengers",
+  "total_passengers_transported",
   "col_pax",
   "available_capacity",
   "default_fare",
   "expected_ticket_revenue",
   "actual_ticket_sales",
   "active_ticketing_shift",
+  "pos_profile",
+  "pos_opening_shift",
   "conductor_settlement",
   "stops_sec",
   "stops",
@@ -272,7 +278,14 @@
    "fieldname": "ticketing_status",
    "fieldtype": "Select",
    "label": "Ticketing Status",
-   "options": "Not Opened\nOpen for Ticket Sales\nSold Out / Automatically Closed\nManually Closed\nCancelled"
+   "options": "Not Opened\nOpen for Ticket Sales\nFull Capacity\nSold Out / Automatically Closed\nManually Closed\nCancelled"
+  },
+  {
+   "default": "Direct Route Auto-Close",
+   "fieldname": "capacity_management_policy",
+   "fieldtype": "Select",
+   "label": "Capacity Management Policy",
+   "options": "Direct Route Auto-Close\nMulti-Stop Segment Capacity"
   },
   {
    "default": "0",
@@ -299,6 +312,39 @@
    "fieldname": "passengers_boarded",
    "fieldtype": "Int",
    "label": "Passengers Boarded",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "passengers_alighted",
+   "fieldtype": "Int",
+   "label": "Passengers Alighted",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "current_onboard_passengers",
+   "fieldtype": "Int",
+   "label": "Current Onboard Passengers",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_passengers_transported",
+   "fieldtype": "Int",
+   "label": "Total Passengers Transported",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pos_profile",
+   "fieldtype": "Link",
+   "label": "POS Profile",
+   "options": "POS Profile"
+  },
+  {
+   "fieldname": "pos_opening_shift",
+   "fieldtype": "Data",
+   "label": "POS Opening Shift",
    "read_only": 1
   },
   {

@@ -90,3 +90,7 @@ permission_query_conditions = {
 has_permission = {
     "Logistics Trip": "veritylogistics.services.permission_service.has_trip_permission",
 }
+
+pos_next_bootstrap_settings = [
+    "veritylogistics.services.passenger_pos_service.extend_pos_next_bootstrap",
+]

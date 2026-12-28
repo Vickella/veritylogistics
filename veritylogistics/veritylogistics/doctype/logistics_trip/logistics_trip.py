@@ -153,7 +153,8 @@ class LogisticsTrip(Document):
                 SELECT COALESCE(SUM(net_amount), 0),
                        COALESCE(SUM(COALESCE(passenger_count, 1)), 0),
                        COALESCE(SUM(CASE WHEN is_advance_booking = 1 THEN COALESCE(passenger_count, 1) ELSE 0 END), 0),
-                       COALESCE(SUM(CASE WHEN boarded = 1 THEN COALESCE(passenger_count, 1) ELSE 0 END), 0)
+                       COALESCE(SUM(CASE WHEN boarded = 1 THEN COALESCE(passenger_count, 1) ELSE 0 END), 0),
+                       COALESCE(SUM(COALESCE(alighted_count, 0)), 0)
                 FROM `tabPassenger Booking`
                 WHERE trip = %s AND status IN ('Confirmed', 'Boarded')
                 """,
@@ -163,7 +164,13 @@ class LogisticsTrip(Document):
             self.tickets_sold = int(pax_rows[1] or 0)
             self.seats_reserved = int(pax_rows[2] or 0)
             self.passengers_boarded = int(pax_rows[3] or 0)
-            self.available_capacity = max(0, int(self.seating_capacity or 0) - self.tickets_sold)
+            self.passengers_alighted = int(pax_rows[4] or 0)
+            self.total_passengers_transported = max(self.tickets_sold, self.passengers_boarded)
+            self.current_onboard_passengers = max(0, self.tickets_sold - self.passengers_alighted)
+            if self.capacity_management_policy == "Multi-Stop Segment Capacity":
+                self.available_capacity = max(0, int(self.seating_capacity or 0) - self.current_onboard_passengers)
+            else:
+                self.available_capacity = max(0, int(self.seating_capacity or 0) - self.tickets_sold)
             self.actual_ticket_sales = pax_rev
             total_rev += pax_rev
 
@@ -355,8 +362,9 @@ class LogisticsTrip(Document):
         return create_charter_sales_invoice(self.name, customer=customer, amount=amount, submit=bool(submit))
 
     @frappe.whitelist()
-    def start_next_trip(self):
+    def start_next_trip(self, route=None, reverse_route=False):
         """Create the next sequential commuter/passenger trip with fresh capacity and Not Opened ticketing."""
+        next_route = route or self.route
         next_trip = frappe.get_doc({
             "doctype": "Logistics Trip",
             "company": self.company,
@@ -366,8 +374,11 @@ class LogisticsTrip(Document):
             "primary_driver": self.primary_driver,
             "secondary_driver": self.secondary_driver,
             "conductor": self.conductor,
-            "route": self.route,
+            "route": next_route,
             "passenger_schedule": self.passenger_schedule,
+            "capacity_management_policy": self.capacity_management_policy or "Direct Route Auto-Close",
+            "pos_profile": self.pos_profile,
+            "pos_opening_shift": self.pos_opening_shift,
             "seating_capacity": self.seating_capacity,
             "default_fare": self.default_fare,
             "currency": self.currency,

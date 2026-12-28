@@ -18,8 +18,9 @@
   {"hidden": 0, "is_query_report": 0, "label": "Logistics Trip", "link_count": 0, "link_to": "Logistics Trip", "link_type": "DocType", "onboard": 1, "type": "Link"},
   {"hidden": 0, "is_query_report": 0, "label": "Passenger Booking", "link_count": 0, "link_to": "Passenger Booking", "link_type": "DocType", "onboard": 1, "type": "Link"},
   {"hidden": 0, "is_query_report": 0, "label": "Transport Contract", "link_count": 0, "link_to": "Transport Contract", "link_type": "DocType", "onboard": 0, "type": "Link"},
-  {"hidden": 0, "is_query_report": 0, "label": "Commuter & Ticketing", "link_count": 3, "onboard": 0, "type": "Card Break"},
-  {"hidden": 0, "is_query_report": 0, "label": "Passenger Ticketing (VerityPOS)", "link_count": 0, "link_to": "passenger-ticketing", "link_type": "Page", "onboard": 1, "type": "Link"},
+  {"hidden": 0, "is_query_report": 0, "label": "Commuter & Ticketing", "link_count": 4, "onboard": 0, "type": "Card Break"},
+  {"hidden": 0, "is_query_report": 0, "label": "Conductor POS Profiles", "link_count": 0, "link_to": "POS Profile", "link_type": "DocType", "onboard": 1, "type": "Link"},
+  {"hidden": 0, "is_query_report": 0, "label": "Passenger Boarding Event", "link_count": 0, "link_to": "Passenger Boarding Event", "link_type": "DocType", "onboard": 0, "type": "Link"},
   {"hidden": 0, "is_query_report": 0, "label": "Trip Ticketing Shift", "link_count": 0, "link_to": "Trip Ticketing Shift", "link_type": "DocType", "onboard": 1, "type": "Link"},
   {"hidden": 0, "is_query_report": 0, "label": "Conductor Daily Settlement", "link_count": 0, "link_to": "Conductor Daily Settlement", "link_type": "DocType", "onboard": 1, "type": "Link"},
   {"hidden": 0, "is_query_report": 0, "label": "Passenger Reports", "link_count": 4, "onboard": 0, "type": "Card Break"},
@@ -40,7 +41,7 @@
  "roles": [],
  "sequence_id": 12,
  "shortcuts": [
-  {"color": "Purple", "label": "Sell Tickets (VerityPOS)", "link_to": "passenger-ticketing", "type": "Page"},
+  {"color": "Purple", "label": "Sell Tickets (VerityPOS)", "type": "URL", "url": "/pos"},
   {"color": "Blue", "doc_view": "List", "label": "Passenger Trips", "link_to": "Logistics Trip", "type": "DocType"},
   {"color": "Green", "doc_view": "New", "label": "Conductor Settlement", "link_to": "Conductor Daily Settlement", "type": "DocType"},
   {"color": "Cyan", "label": "Passenger Route Revenue", "link_to": "Passenger Route Revenue", "type": "Report"}

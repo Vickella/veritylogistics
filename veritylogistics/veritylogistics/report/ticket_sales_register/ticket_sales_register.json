@@ -1,0 +1,20 @@
+{
+ "add_total_row": 1,
+ "columns": [],
+ "creation": "2026-12-29 02:00:00.000000",
+ "disable_prepared_report": 0,
+ "doctype": "Report",
+ "is_standard": "Yes",
+ "module": "VerityLogistics",
+ "name": "Ticket Sales Register",
+ "ref_doctype": "Passenger Booking",
+ "report_name": "Ticket Sales Register",
+ "report_type": "Script Report",
+ "roles": [
+  {"role": "System Manager"},
+  {"role": "Logistics Manager"},
+  {"role": "Passenger Transport Manager"},
+  {"role": "Transport Accountant"},
+  {"role": "Conductor"}
+ ]
+}

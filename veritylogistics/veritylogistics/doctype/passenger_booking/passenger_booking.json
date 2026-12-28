@@ -35,7 +35,13 @@
   "status",
   "refund_amount",
   "boarded",
+  "alighted",
+  "alighted_count",
   "sales_invoice",
+  "refund_invoice",
+  "pos_profile",
+  "pos_opening_shift",
+  "issued_at",
   "title"
  ],
  "fields": [
@@ -243,10 +249,48 @@
    "label": "Boarded"
   },
   {
+   "default": "0",
+   "fieldname": "alighted",
+   "fieldtype": "Check",
+   "label": "Alighted"
+  },
+  {
+   "default": "0",
+   "fieldname": "alighted_count",
+   "fieldtype": "Int",
+   "label": "Alighted Count"
+  },
+  {
    "fieldname": "sales_invoice",
    "fieldtype": "Link",
    "label": "Sales Invoice / POS Receipt",
    "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "refund_invoice",
+   "fieldtype": "Link",
+   "label": "Refund Credit Note",
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pos_profile",
+   "fieldtype": "Link",
+   "label": "POS Profile",
+   "options": "POS Profile",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pos_opening_shift",
+   "fieldtype": "Data",
+   "label": "POS Opening Shift",
+   "read_only": 1
+  },
+  {
+   "fieldname": "issued_at",
+   "fieldtype": "Datetime",
+   "label": "Issued At",
    "read_only": 1
   },
   {
