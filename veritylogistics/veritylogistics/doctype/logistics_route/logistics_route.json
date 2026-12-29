@@ -19,6 +19,8 @@
   "is_active",
   "stops_sec",
   "stops",
+  "fares_sec",
+  "fare_rules",
   "notes_sec",
   "border_requirements"
  ],
@@ -111,6 +113,17 @@
    "fieldtype": "Table",
    "label": "Route Stops",
    "options": "Route Stop"
+  },
+  {
+   "fieldname": "fares_sec",
+   "fieldtype": "Section Break",
+   "label": "Standard Stop-to-Stop Fare Matrix"
+  },
+  {
+   "fieldname": "fare_rules",
+   "fieldtype": "Table",
+   "label": "Standard Fare Rules",
+   "options": "Passenger Fare Rule"
   },
   {
    "fieldname": "notes_sec",

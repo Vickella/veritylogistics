@@ -33,7 +33,7 @@ frappe.ui.form.on("Logistics Trip", {
         frm.set_query("vehicle", () => ({
             filters: {
                 company: frm.doc.company,
-                operational_status: ["in", ["Available", "Reserved", "Booked"]],
+                operational_status: ["in", ["Available", "Reserved", "Booked", ""]],
             },
         }));
         frm.set_query("trailer", () => ({
@@ -48,6 +48,58 @@ frappe.ui.form.on("Logistics Trip", {
         frm.set_query("external_transporter", () => ({
             filters: { is_external_transporter: 1 },
         }));
+    },
+    refresh(frm) {
+        if (frm.is_new()) return;
+        const is_pax = ["Passenger Scheduled", "Passenger Charter", "Commuter"].includes(frm.doc.trip_type);
+        if (is_pax) {
+            frm.add_custom_button(__("Open VerityPOS"), () => {
+                window.location.href = "/pos";
+            }, __("Passenger"));
+            frm.add_custom_button(__("View Ticket Sales"), () => {
+                frappe.set_route("List", "Passenger Booking", { trip: frm.doc.name });
+            }, __("Passenger"));
+        } else if (frm.doc.trip_type === "Freight") {
+            frm.add_custom_button(__("Record Fuel"), () => {
+                frappe.new_doc("Fuel Log", { trip: frm.doc.name, company: frm.doc.company, vehicle: frm.doc.vehicle, driver: frm.doc.primary_driver });
+            }, __("Operations"));
+            frm.add_custom_button(__("Record Expense"), () => {
+                frappe.new_doc("Transport Expense", { trip: frm.doc.name, company: frm.doc.company, vehicle: frm.doc.vehicle, driver: frm.doc.primary_driver });
+            }, __("Operations"));
+            frm.add_custom_button(__("Request Driver Advance"), () => {
+                frappe.new_doc("Driver Advance", { trip: frm.doc.name, company: frm.doc.company, driver: frm.doc.primary_driver });
+            }, __("Operations"));
+        }
+        frm.add_custom_button(__("Trip Profitability"), () => {
+            frappe.set_route("query-report", "Trip Profitability", { company: frm.doc.company });
+        }, __("Analytics"));
+    },
+});
+
+frappe.ui.form.on("Vehicle", {
+    refresh(frm) {
+        if (frm.is_new()) return;
+        frm.add_custom_button(__("Record Fuel"), () => {
+            frappe.new_doc("Fuel Log", { vehicle: frm.doc.name, company: frm.doc.company });
+        }, __("VerityLogistics"));
+        frm.add_custom_button(__("Schedule Maintenance"), () => {
+            frappe.new_doc("Fleet Maintenance Job", { vehicle: frm.doc.name, company: frm.doc.company });
+        }, __("VerityLogistics"));
+        frm.add_custom_button(__("Vehicle Profitability"), () => {
+            frappe.set_route("query-report", "Vehicle Profitability", { company: frm.doc.company });
+        }, __("VerityLogistics"));
+    },
+});
+
+frappe.ui.form.on("Supplier", {
+    refresh(frm) {
+        if (frm.is_new() || !frm.doc.is_external_transporter) return;
+        frm.add_custom_button(__("Transporter Profitability"), () => {
+            frappe.set_route("query-report", "Transporter Profitability", {});
+        }, __("VerityLogistics"));
+        frm.add_custom_button(__("Subcontracted Trips"), () => {
+            frappe.set_route("List", "Logistics Trip", { external_transporter: frm.doc.name });
+        }, __("VerityLogistics"));
     },
 });
 
