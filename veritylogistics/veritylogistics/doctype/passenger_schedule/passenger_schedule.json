@@ -155,5 +155,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "schedule_name",
+ "show_title_field_in_link": 1,
+ "search_fields": "schedule_name,route,vehicle"
 }

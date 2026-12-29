@@ -793,3 +793,153 @@ def close_trip_ticketing(trip, reason="Manual early closure"):
         frappe.throw(_("No active Trip Ticketing Shift found for Trip {0}.").format(trip))
     shift_doc = frappe.get_doc("Trip Ticketing Shift", shift_name)
     return shift_doc.close_ticketing_shift(reason=reason, auto_sold_out=False)
+
+
+def _ensure_walk_in_customer():
+    cust = frappe.db.get_value("Customer", {"customer_name": "Walk-In Passenger"}, "name")
+    if cust:
+        return cust
+    return frappe.get_doc({
+        "doctype": "Customer",
+        "customer_name": "Walk-In Passenger",
+        "customer_type": "Individual",
+        "customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name") or "Individual",
+        "territory": frappe.db.get_value("Territory", {"is_group": 0}, "name") or "All Territories",
+    }).insert(ignore_permissions=True).name
+
+
+def _ensure_conductor_clearing_account(company):
+    acc = frappe.db.get_value(
+        "Account",
+        {"company": company, "root_type": "Asset", "is_group": 0, "account_type": ["not in", ["Cash", "Bank"]]},
+        "name",
+    )
+    if acc:
+        return acc
+    parent_ca = frappe.db.get_value("Account", {"company": company, "root_type": "Asset", "is_group": 1}, "name")
+    if parent_ca:
+        return frappe.get_doc({
+            "doctype": "Account",
+            "account_name": "Conductor Cash Clearing",
+            "parent_account": parent_ca,
+            "company": company,
+            "root_type": "Asset",
+        }).insert(ignore_permissions=True).name
+    return None
+
+
+def validate_pos_profile_doc(doc, method=None):
+    """Enforce Passenger Ticketing POS rules and auto-fill non-stock company defaults."""
+    if doc.get("pos_operational_mode") != "Passenger Ticketing POS":
+        return
+
+    if doc.get("default_passenger_item"):
+        is_stock = frappe.db.get_value("Item", doc.default_passenger_item, "is_stock_item")
+        if cint(is_stock):
+            frappe.throw(
+                _("Default Passenger Service Item ({0}) must be a non-stock service item.").format(
+                    doc.default_passenger_item
+                )
+            )
+
+    if doc.company:
+        accounts = _get_company_accounts(doc.company)
+        if not doc.get("default_passenger_item"):
+            doc.default_passenger_item = _get_or_create_service_item(
+                accounts.passenger_item, "Passenger Fare Ticket", is_stock_item=0
+            )
+        if not doc.get("walk_in_passenger_customer"):
+            doc.walk_in_passenger_customer = (
+                frappe.db.get_value("Logistics Company Settings", doc.company, "walk_in_passenger_customer")
+                or _ensure_walk_in_customer()
+            )
+        if not doc.get("conductor_clearing_account"):
+            doc.conductor_clearing_account = (
+                accounts.conductor_clearing_account or _ensure_conductor_clearing_account(doc.company)
+            )
+        if not doc.get("income_account"):
+            doc.income_account = accounts.passenger_income_account or frappe.db.get_value(
+                "Account", {"company": doc.company, "root_type": "Income", "is_group": 0}, "name"
+            )
+        if not doc.get("cost_center"):
+            doc.cost_center = accounts.cost_center or frappe.db.get_value(
+                "Cost Center", {"company": doc.company, "is_group": 0}, "name"
+            )
+        if not doc.get("write_off_account"):
+            doc.write_off_account = accounts.default_expense_account or frappe.db.get_value(
+                "Account", {"company": doc.company, "root_type": "Expense", "is_group": 0}, "name"
+            )
+        if not doc.get("write_off_cost_center"):
+            doc.write_off_cost_center = accounts.cost_center or frappe.db.get_value(
+                "Cost Center", {"company": doc.company, "is_group": 0}, "name"
+            )
+        if not doc.get("currency"):
+            doc.currency = frappe.get_cached_value("Company", doc.company, "default_currency")
+        if not doc.get("payments") and frappe.db.exists("Mode of Payment", "Cash"):
+            doc.append("payments", {"mode_of_payment": "Cash", "default": 1})
+
+    # Ensure default vehicle/route are included in permitted tables when tables are populated
+    perm_vehicles = [r.vehicle for r in (doc.get("permitted_vehicles") or []) if r.vehicle]
+    if perm_vehicles and doc.get("default_vehicle") and doc.default_vehicle not in perm_vehicles:
+        doc.append("permitted_vehicles", {"vehicle": doc.default_vehicle})
+
+    perm_routes = [r.route for r in (doc.get("permitted_routes") or []) if r.route]
+    if perm_routes and doc.get("default_route") and doc.default_route not in perm_routes:
+        doc.append("permitted_routes", {"route": doc.default_route})
+
+
+@frappe.whitelist()
+def auto_configure_passenger_pos_defaults(company, pos_profile=None):
+    """Safely populate missing Passenger POS defaults without overwriting valid configuration."""
+    accounts = _get_company_accounts(company)
+    item = _get_or_create_service_item(accounts.passenger_item, "Passenger Fare Ticket", is_stock_item=0)
+    cust = _ensure_walk_in_customer()
+
+    if frappe.db.exists("Logistics Company Settings", company):
+        lcs = frappe.get_doc("Logistics Company Settings", company)
+        if not lcs.default_passenger_item:
+            lcs.default_passenger_item = item
+        if not lcs.walk_in_passenger_customer:
+            lcs.walk_in_passenger_customer = cust
+        if not lcs.conductor_cash_clearing_account:
+            lcs.conductor_cash_clearing_account = (
+                accounts.conductor_clearing_account or _ensure_conductor_clearing_account(company)
+            )
+        lcs.save(ignore_permissions=True)
+
+    if pos_profile and frappe.db.exists("POS Profile", pos_profile):
+        prof = frappe.get_doc("POS Profile", pos_profile)
+        prof.pos_operational_mode = "Passenger Ticketing POS"
+        prof.save(ignore_permissions=True)
+    return {"item": item, "customer": cust, "pos_profile": pos_profile}
+
+
+@frappe.whitelist()
+def check_passenger_pos_readiness(company, pos_profile=None):
+    """Report any missing settings required for Passenger Ticketing POS."""
+    missing = []
+    if not frappe.db.exists("Logistics Company Settings", company):
+        missing.append(_("Logistics Company Settings for {0}").format(company))
+    else:
+        lcs = frappe.get_doc("Logistics Company Settings", company)
+        if not lcs.enable_passenger_transport:
+            missing.append(_("Enable Passenger Transportation in Logistics Company Settings"))
+        if not lcs.passenger_income_account and not lcs.default_income_account:
+            missing.append(_("Passenger Income Account"))
+        if not lcs.conductor_cash_clearing_account:
+            missing.append(_("Conductor Cash Clearing Account"))
+
+    if pos_profile and frappe.db.exists("POS Profile", pos_profile):
+        prof = frappe.get_doc("POS Profile", pos_profile)
+        if prof.get("pos_operational_mode") != "Passenger Ticketing POS":
+            missing.append(_("POS Operational Mode must be Passenger Ticketing POS"))
+        if not prof.get("default_passenger_item"):
+            missing.append(_("Default Passenger Service Item"))
+        if not prof.get("walk_in_passenger_customer"):
+            missing.append(_("Walk-In Passenger Customer"))
+        if not prof.get("payments"):
+            missing.append(_("Accepted Modes of Payment"))
+        if not prof.get("applicable_for_users"):
+            missing.append(_("Authorised Users (POS Profile User)"))
+
+    return {"ready": len(missing) == 0, "missing": missing}

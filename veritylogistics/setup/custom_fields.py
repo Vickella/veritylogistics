@@ -30,6 +30,24 @@ def _apply_link_presentation_property_setters():
         if frappe.db.exists("DocType", dt):
             make_property_setter(dt, None, prop, val, ptype, for_doctype=True)
 
+    # Allow Passenger Ticketing POS Profiles to omit Warehouse while keeping it mandatory for Retail/Restaurant POS
+    if frappe.db.exists("DocType", "POS Profile"):
+        make_property_setter("POS Profile", "warehouse", "reqd", "0", "Check")
+        make_property_setter(
+            "POS Profile",
+            "warehouse",
+            "mandatory_depends_on",
+            "eval:doc.pos_operational_mode!='Passenger Ticketing POS'",
+            "Data",
+        )
+        make_property_setter(
+            "POS Profile",
+            "warehouse",
+            "depends_on",
+            "eval:doc.pos_operational_mode!='Passenger Ticketing POS'",
+            "Data",
+        )
+
 
 def setup_custom_fields():
     """Create and update custom fields on native ERPNext DocTypes."""
@@ -439,9 +457,9 @@ def setup_custom_fields():
         "POS Profile": [
             {
                 "fieldname": "vl_pos_section",
-                "label": "VerityLogistics Passenger POS",
+                "label": "Passenger Transport Configuration",
                 "fieldtype": "Section Break",
-                "insert_after": "company",
+                "insert_after": "company_address",
                 "collapsible": 0,
             },
             {
@@ -479,49 +497,57 @@ def setup_custom_fields():
                 "depends_on": "eval:doc.pos_operational_mode=='Passenger Ticketing POS'",
             },
             {
+                "fieldname": "vl_pos_col",
+                "fieldtype": "Column Break",
+                "insert_after": "default_route",
+            },
+            {
                 "fieldname": "capacity_management_policy",
                 "label": "Capacity Management Policy",
                 "fieldtype": "Select",
                 "options": "Direct Route Auto-Close\nMulti-Stop Segment Capacity",
                 "default": "Direct Route Auto-Close",
-                "insert_after": "default_route",
-                "depends_on": "eval:doc.pos_operational_mode=='Passenger Ticketing POS'",
-            },
-            {
-                "fieldname": "vl_pos_col",
-                "fieldtype": "Column Break",
-                "insert_after": "capacity_management_policy",
-            },
-            {
-                "fieldname": "default_passenger_item",
-                "label": "Default Passenger Service Item",
-                "fieldtype": "Link",
-                "options": "Item",
                 "insert_after": "vl_pos_col",
                 "depends_on": "eval:doc.pos_operational_mode=='Passenger Ticketing POS'",
             },
             {
-                "fieldname": "walk_in_passenger_customer",
-                "label": "Walk-In Passenger Customer",
-                "fieldtype": "Link",
-                "options": "Customer",
-                "insert_after": "default_passenger_item",
+                "fieldname": "allow_intermediate_pickups",
+                "label": "Allow Intermediate Pickups",
+                "fieldtype": "Check",
+                "default": "1",
+                "insert_after": "capacity_management_policy",
                 "depends_on": "eval:doc.pos_operational_mode=='Passenger Ticketing POS'",
             },
             {
-                "fieldname": "conductor_clearing_account",
-                "label": "Conductor Clearing Account",
-                "fieldtype": "Link",
-                "options": "Account",
-                "insert_after": "walk_in_passenger_customer",
+                "fieldname": "allow_intermediate_dropoffs",
+                "label": "Allow Intermediate Drop-offs",
+                "fieldtype": "Check",
+                "default": "1",
+                "insert_after": "allow_intermediate_pickups",
                 "depends_on": "eval:doc.pos_operational_mode=='Passenger Ticketing POS'",
             },
             {
-                "fieldname": "ticket_print_format",
-                "label": "Ticket Print Format",
-                "fieldtype": "Link",
-                "options": "Print Format",
-                "insert_after": "conductor_clearing_account",
+                "fieldname": "allow_advance_bookings",
+                "label": "Allow Advance Bookings",
+                "fieldtype": "Check",
+                "default": "1",
+                "insert_after": "allow_intermediate_dropoffs",
+                "depends_on": "eval:doc.pos_operational_mode=='Passenger Ticketing POS'",
+            },
+            {
+                "fieldname": "trip_closure_policy",
+                "label": "Trip Closure Policy",
+                "fieldtype": "Select",
+                "options": "Auto-Close at Full Capacity\nManual Closure Only",
+                "default": "Auto-Close at Full Capacity",
+                "insert_after": "allow_advance_bookings",
+                "depends_on": "eval:doc.pos_operational_mode=='Passenger Ticketing POS'",
+            },
+            {
+                "fieldname": "vl_pos_perm_section",
+                "label": "Authorised Vehicles & Routes",
+                "fieldtype": "Section Break",
+                "insert_after": "trip_closure_policy",
                 "depends_on": "eval:doc.pos_operational_mode=='Passenger Ticketing POS'",
             },
             {
@@ -529,16 +555,68 @@ def setup_custom_fields():
                 "label": "Permitted Vehicles",
                 "fieldtype": "Table",
                 "options": "POS Profile Permitted Vehicle",
-                "insert_after": "ticket_print_format",
-                "depends_on": "eval:doc.pos_operational_mode=='Passenger Ticketing POS'",
+                "insert_after": "vl_pos_perm_section",
+            },
+            {
+                "fieldname": "vl_pos_perm_col",
+                "fieldtype": "Column Break",
+                "insert_after": "permitted_vehicles",
             },
             {
                 "fieldname": "permitted_routes",
                 "label": "Permitted Routes",
                 "fieldtype": "Table",
                 "options": "POS Profile Permitted Route",
-                "insert_after": "permitted_vehicles",
+                "insert_after": "vl_pos_perm_col",
+            },
+            {
+                "fieldname": "vl_pos_adv_section",
+                "label": "Passenger Settlement & Advanced Settings",
+                "fieldtype": "Section Break",
+                "insert_after": "permitted_routes",
+                "collapsible": 1,
                 "depends_on": "eval:doc.pos_operational_mode=='Passenger Ticketing POS'",
+            },
+            {
+                "fieldname": "default_passenger_item",
+                "label": "Default Passenger Service Item",
+                "fieldtype": "Link",
+                "options": "Item",
+                "insert_after": "vl_pos_adv_section",
+            },
+            {
+                "fieldname": "walk_in_passenger_customer",
+                "label": "Walk-In Passenger Customer",
+                "fieldtype": "Link",
+                "options": "Customer",
+                "insert_after": "default_passenger_item",
+            },
+            {
+                "fieldname": "conductor_clearing_account",
+                "label": "Conductor Clearing Account",
+                "fieldtype": "Link",
+                "options": "Account",
+                "insert_after": "walk_in_passenger_customer",
+            },
+            {
+                "fieldname": "vl_pos_adv_col",
+                "fieldtype": "Column Break",
+                "insert_after": "conductor_clearing_account",
+            },
+            {
+                "fieldname": "ticket_print_format",
+                "label": "Ticket Print Format",
+                "fieldtype": "Link",
+                "options": "Print Format",
+                "insert_after": "vl_pos_adv_col",
+            },
+            {
+                "fieldname": "cash_variance_policy",
+                "label": "Cash Variance Policy",
+                "fieldtype": "Select",
+                "options": "Require Supervisor Review\nPost Automatically to Shortage Account",
+                "default": "Require Supervisor Review",
+                "insert_after": "ticket_print_format",
             },
         ],
     }

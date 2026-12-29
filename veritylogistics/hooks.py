@@ -9,6 +9,10 @@ required_apps = ["frappe", "erpnext"]
 app_include_js = "/assets/veritylogistics/js/veritylogistics.js"
 app_include_css = "/assets/veritylogistics/css/veritylogistics.css"
 
+doctype_js = {
+    "POS Profile": "public/js/pos_profile.js",
+}
+
 add_to_apps_screen = [
     {
         "name": "veritylogistics",
@@ -61,6 +65,9 @@ doc_events = {
     "Stock Entry": {
         "on_submit": "veritylogistics.services.finance_service.on_stock_entry_submit",
         "on_cancel": "veritylogistics.services.finance_service.on_stock_entry_cancel",
+    },
+    "POS Profile": {
+        "before_validate": "veritylogistics.services.passenger_pos_service.validate_pos_profile_doc",
     },
 }
 

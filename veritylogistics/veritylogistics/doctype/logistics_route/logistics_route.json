@@ -164,5 +164,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "route_name",
+ "show_title_field_in_link": 1,
+ "search_fields": "route_name,origin,destination"
 }

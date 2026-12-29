@@ -45,12 +45,37 @@ def _sync_pos_next_passenger_hook():
             f.write(updated)
 
 
+def _sync_passenger_workspace_shortcuts():
+    """Ensure Sell Tickets (VerityPOS) opens /pos when pos_next is installed, else fallback page."""
+    if not frappe.db.exists("Workspace", "Passenger Transport"):
+        return
+    use_pos = "pos_next" in frappe.get_installed_apps()
+    ws = frappe.get_doc("Workspace", "Passenger Transport")
+    changed = False
+    for sc in ws.shortcuts or []:
+        if sc.label == "Sell Tickets (VerityPOS)":
+            if use_pos and (sc.type != "URL" or sc.url != "/pos" or sc.link_to):
+                sc.type = "URL"
+                sc.url = "/pos"
+                sc.link_to = ""
+                changed = True
+            elif not use_pos and (sc.type != "Page" or sc.link_to != "passenger-ticketing" or sc.url):
+                sc.type = "Page"
+                sc.link_to = "passenger-ticketing"
+                sc.url = ""
+                changed = True
+    if changed:
+        ws.save(ignore_permissions=True)
+        frappe.clear_cache(doctype="Workspace")
+
+
 def after_install():
     """Run idempotent setup on app installation."""
     create_roles()
     setup_custom_fields()
     seed_master_data()
     _sync_pos_next_passenger_hook()
+    _sync_passenger_workspace_shortcuts()
     frappe.db.commit()
 
 
@@ -98,4 +123,5 @@ def after_migrate():
     seed_master_data()
     _cleanup_legacy_workspaces()
     _sync_pos_next_passenger_hook()
+    _sync_passenger_workspace_shortcuts()
     _backfill_human_readable_titles()

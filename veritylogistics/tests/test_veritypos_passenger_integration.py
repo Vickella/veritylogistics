@@ -329,3 +329,41 @@ class TestVerityPOSPassengerIntegration(FrappeTestCase):
         ]:
             out = run_report(rpt, filters={"company": self.company})
             self.assertTrue(len(out.get("columns") or []) > 0)
+
+    def test_scenario_k_warehouse_free_pos_profile_auto_defaults_and_zero_sle(self):
+        """Phase V: Passenger POS Profile saves without Warehouse, auto-fills non-stock defaults, and generates 0 SLEs."""
+        from veritylogistics.services.passenger_pos_service import (
+            auto_configure_passenger_pos_defaults,
+            check_passenger_pos_readiness,
+        )
+
+        # Create Passenger POS Profile WITHOUT warehouse
+        prof_name = "VPX Warehouse-Free Pax POS"
+        if frappe.db.exists("POS Profile", prof_name):
+            frappe.delete_doc("POS Profile", prof_name, force=1, ignore_permissions=True)
+        prof = frappe.get_doc({
+            "doctype": "POS Profile",
+            "__newname": prof_name,
+            "company": self.company,
+            "pos_operational_mode": "Passenger Ticketing POS",
+            "default_conductor": self.cond,
+            "default_vehicle": self.veh_18,
+            "default_route": self.route_name,
+            "applicable_for_users": [{"user": self.cond_user, "default": 0}],
+        }).insert(ignore_permissions=True)
+
+        self.assertFalse(prof.warehouse)
+        self.assertTrue(prof.default_passenger_item)
+        self.assertEqual(frappe.db.get_value("Item", prof.default_passenger_item, "is_stock_item"), 0)
+        self.assertTrue(prof.walk_in_passenger_customer)
+        self.assertTrue(prof.conductor_clearing_account)
+
+        auto_configure_passenger_pos_defaults(self.company, prof.name)
+        readiness = check_passenger_pos_readiness(self.company, prof.name)
+        self.assertTrue(readiness["ready"], readiness.get("missing"))
+
+        # Selling a ticket must create 0 Stock Ledger Entries
+        trip = start_passenger_trip(pos_profile=prof.name, vehicle=self.veh_18, route=self.route_name, default_fare=5.0)
+        sale = sell_passenger_tickets(trip=trip, passenger_count=2, payment_method="Cash", pos_profile=prof.name)
+        sle_count = frappe.db.count("Stock Ledger Entry", {"voucher_no": sale["sales_invoice"]})
+        self.assertEqual(sle_count, 0)

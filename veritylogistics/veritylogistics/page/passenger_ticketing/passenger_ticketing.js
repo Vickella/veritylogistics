@@ -55,7 +55,13 @@ frappe.pages["passenger-ticketing"].on_page_load = function (wrapper) {
         frappe.call({
             method: "veritylogistics.services.passenger_pos_service.get_conductor_ticketing_context",
             callback(r) {
-                const trips = (r.message && r.message.trips) || [];
+                const msg = r.message || {};
+                if (msg.pos_next_installed && msg.is_passenger_mode !== false) {
+                    frappe.show_alert({ message: __("Redirecting to VerityPOS Passenger Ticketing..."), indicator: "blue" });
+                    window.location.href = "/pos";
+                    return;
+                }
+                const trips = msg.trips || [];
                 tripsMap = {};
                 const $sel = $container.find(".vl-trip-select").empty();
                 trips.forEach((t) => {
@@ -78,7 +84,7 @@ frappe.pages["passenger-ticketing"].on_page_load = function (wrapper) {
         $container.find(".vl-vehicle").text(t.vehicle || "-");
         $container.find(".vl-route").text(t.route || "-");
         $container.find(".vl-fare").text(`${t.currency || "USD"} ${flt(t.default_fare, 2)}`);
-        $container.find(".vl-cap").text(`${t.tickets_sold || 0} / ${t.seating_capacity || 0}`);
+        $container.find(".vl-cap").text(`${t.tickets_sold || 0} / ${t.seating_capacity || 0} (Onboard: ${t.current_onboard_passengers || 0}, Off: ${t.passengers_alighted || 0})`);
         $container.find(".vl-avail").text(t.available_capacity || 0);
         const st = t.ticketing_status || "Not Opened";
         $container.find(".vl-tstatus").text(st);

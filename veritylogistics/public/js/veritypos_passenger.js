@@ -146,10 +146,11 @@
                 <div class="vl-pos-kpis">
                     <div class="vl-pos-kpi"><small>Vehicle</small><strong>${esc(trip.vehicle || "-")}</strong></div>
                     <div class="vl-pos-kpi"><small>Route</small><strong>${esc(trip.route || "-")}</strong></div>
-                    <div class="vl-pos-kpi"><small>Capacity</small><strong>${trip.seating_capacity || 0}</strong></div>
-                    <div class="vl-pos-kpi"><small>Onboard</small><strong>${trip.current_onboard_passengers || 0}</strong></div>
-                    <div class="vl-pos-kpi"><small>Available</small><strong style="color:${trip.available_capacity > 0 ? "#15803d" : "#dc2626"}">${trip.available_capacity || 0}</strong></div>
-                    <div class="vl-pos-kpi"><small>Sold / Transported</small><strong>${trip.tickets_sold || 0} / ${trip.total_passengers_transported || 0}</strong></div>
+                    <div class="vl-pos-kpi"><small>Capacity</small><strong>${trip.seating_capacity || 0} seats</strong></div>
+                    <div class="vl-pos-kpi"><small>Tickets Issued</small><strong>${trip.tickets_sold || 0}</strong></div>
+                    <div class="vl-pos-kpi"><small>Boarded / Dropped Off</small><strong>${trip.passengers_boarded || 0} / ${trip.passengers_alighted || 0}</strong></div>
+                    <div class="vl-pos-kpi"><small>Onboard Now</small><strong>${trip.current_onboard_passengers || 0}</strong></div>
+                    <div class="vl-pos-kpi"><small>Seats Available</small><strong style="color:${trip.available_capacity > 0 ? "#15803d" : "#dc2626"}">${trip.available_capacity || 0}</strong></div>
                     <div class="vl-pos-kpi"><small>Trip Revenue</small><strong>${esc(trip.currency || "USD")} ${Number(trip.actual_ticket_sales || 0).toFixed(2)}</strong></div>
                     <div class="vl-pos-kpi"><small>Ticketing Status</small><strong>${esc(st)}</strong></div>
                 </div>` : ""}
@@ -159,17 +160,17 @@
                         <h3>Sell Ticket (VerityPOS)</h3>
                         <div class="vl-pos-form-grid">
                             <div class="vl-pos-field">
-                                <label>Boarding Stop</label>
+                                <label>Pickup Stop</label>
                                 <select id="vl-boarding-stop">
-                                    <option value="">-- Origin / Direct --</option>
-                                    ${stops.map((s) => `<option value="${esc(s.location)}">${esc(s.location)}</option>`).join("")}
+                                    ${stops.map((s, idx) => `<option value="${esc(s.location)}" ${idx === 0 ? "selected" : ""}>${esc(s.location)}</option>`).join("")}
+                                    ${!stops.length ? `<option value="">-- Origin / Direct --</option>` : ""}
                                 </select>
                             </div>
                             <div class="vl-pos-field">
                                 <label>Destination Stop</label>
                                 <select id="vl-alighting-stop">
-                                    <option value="">-- Destination / Direct --</option>
-                                    ${stops.map((s) => `<option value="${esc(s.location)}">${esc(s.location)}</option>`).join("")}
+                                    ${stops.map((s, idx) => `<option value="${esc(s.location)}" ${idx === stops.length - 1 ? "selected" : ""}>${esc(s.location)}</option>`).join("")}
+                                    ${!stops.length ? `<option value="">-- Destination / Direct --</option>` : ""}
                                 </select>
                             </div>
                             <div class="vl-pos-field">
@@ -190,6 +191,9 @@
                                 <label>Unit Fare (${esc(trip ? trip.currency || "USD" : "USD")})</label>
                                 <input id="vl-unit-fare" type="text" readonly value="${fareVal.toFixed(2)}" />
                             </div>
+                        </div>
+                        <div class="vl-pos-actions">
+                            ${stops.slice(1).map((s) => `<button type="button" class="vl-btn vl-btn-light vl-quick-dest-btn" data-dest="${esc(s.location)}" style="padding:5px 10px;font-size:12px;">To ${esc(s.location)}</button>`).join("")}
                         </div>
                         <div class="vl-pos-actions">
                             <button class="vl-btn vl-btn-primary" id="vl-sell-ticket-btn" ${canSell ? "" : "disabled"}>
@@ -306,6 +310,18 @@
         };
         document.getElementById("vl-boarding-stop")?.addEventListener("change", updateFare);
         document.getElementById("vl-alighting-stop")?.addEventListener("change", updateFare);
+        document.querySelectorAll(".vl-quick-dest-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const sel = document.getElementById("vl-alighting-stop");
+                if (sel) {
+                    sel.value = btn.getAttribute("data-dest");
+                    updateFare();
+                }
+            });
+        });
+        if (trip && document.getElementById("vl-boarding-stop")?.value && document.getElementById("vl-alighting-stop")?.value && state.resolvedFare === 0) {
+            updateFare();
+        }
 
         document.getElementById("vl-sell-ticket-btn")?.addEventListener("click", async () => {
             if (!trip) return;

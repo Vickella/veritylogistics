@@ -1,31 +1,36 @@
-# VerityLogistics Phase IV Commercial Certification Report
+# VerityLogistics Phase V Commercial Acceptance Report
 
-**Release Version**: `1.3.0`
-**Target Platform**: Frappe Framework `15.111.1` / ERPNext `15.111.0` (with optional `pos_next` VerityPOS)
-**Staging Site**: `logistics-test.local`
+**Release Version**: `1.4.0` (Phase V: Commercial UI/UX, Automation & Native VerityPOS Integration)
+**Target Platform**: Frappe Framework `15.111.1` / ERPNext `15.111.0` / VerityPOS (`pos_next`)
+**Staging & Production Verification Sites**: `logistics-test.local`, `https://logistics.veritypack.cloud`
 
-## 1. Automated Test Suite Results (`19 / 19 PASSED`)
-- `test_veritylogistics` (Phase I Core & Freight): **6 / 6 PASSED**
-- `test_phase2_passenger_veritypos_and_settlement` (Phase II Passenger, POS & Settlement): **3 / 3 PASSED** (`92.803s`)
-- `test_phase3_comprehensive` (Phase III Capacity, 5-Trip Commuter, Partial Freight, Brokerage, Charter, Tyre): **5 / 5 PASSED**
-- `test_phase4_commercial_certification` (Phase IV Non-Admin Security, Fuel Stock Entry, `POS Opening Shift`, Multi-Threaded Concurrency, Performance): **5 / 5 PASSED** (`40.280s`)
+---
 
-## 2. Live HTTP & Report Verification (`http://127.0.0.1:8012`)
-- **14 / 14 Desk Routes**: `200 OK` (including main `VerityLogistics` workspace and child workspaces `Freight Transport`, `Passenger Transport`, and `Fleet Management`)
-- **16 / 16 Script Reports**: `OK` (including upgraded `Accounting Reconciliation` across `Sales Invoice`, `Purchase Invoice`, `Journal Entry`, `Stock Entry`, and `GL Entry`)
-- **Headless Chrome Render**: `docs/screenshots/login.png` captured cleanly via `chrome.exe --headless=new`
+## A. UI/UX Audit & Corrections Implemented
+- **Workspace Navigation (`Passenger Transport`)**: Fixed stale `modified` timestamp on `veritylogistics_passenger.json` and added `_sync_passenger_workspace_shortcuts()` in `install.py` (`after_migrate`) so **Sell Tickets (VerityPOS)** always opens `/pos` when `pos_next` is installed. Added automatic redirect on `/app/passenger-ticketing` when `pos_next` is active.
+- **POS Profile Layout & Warehouse Independence**: Moved `POS Profile` custom fields after `company_address` into balanced 2-column sections (*Passenger Transport Configuration*, *Authorised Vehicles & Routes* with full-width side-by-side child tables, and collapsible *Passenger Settlement & Advanced Settings*). Added `mandatory_depends_on` Property Setters and `pos_profile.js` so `Retail POS` / `Restaurant POS` keep `Warehouse *` mandatory while `Passenger Ticketing POS` hides `Warehouse` and retail stock fields, auto-populates non-stock defaults, and generates **0 Stock Ledger Entries**.
+- **VerityPOS Passenger UI (`/pos`)**: Separated **Vehicle Capacity**, **Tickets Issued**, **Boarded / Dropped Off**, **Onboard Now**, **Seats Available**, **Trip Revenue**, and **Ticketing Status**; added pickup/destination defaults, touch-friendly quick destination buttons, and disabled `Sell Ticket` / `Close Ticketing` on closed or full trips.
+- **Whole-App Record Display & Contextual Filtering**: Added `title_field`, `show_title_field_in_link = 1`, and `search_fields` to `Logistics Location`, `Logistics Route`, `Trailer`, `Tyre`, `Passenger Schedule`, `Transport Rate Policy`, and `Vehicle Type`; added contextual `set_query` filters and auto-population in `veritylogistics.js` across `Logistics Trip`, `Fuel Log`, `Transport Expense`, `Driver Advance`, `Freight Booking`, and `Logistics Company Settings`.
+- **Standardization**: Created `VERITYCORE_UI_UX_STANDARD.md` in the repository root.
 
-## 3. Commercial Certification Matrix
-| Business Model | Backend & Accounting | Security & Concurrency | Interactive Browser UAT |
-|---|---|---|---|
-| Freight Transportation | Verified | Verified | Blocked by host Chrome CDP / WSL1 |
-| Scheduled Passenger | Verified | Verified | Blocked by host Chrome CDP / WSL1 |
-| Commuter Transportation | Verified (5-trip 85-ticket & GL) | Verified (multi-threaded lock) | Blocked by host Chrome CDP / WSL1 |
-| Charter Transportation | Verified | Verified | Blocked by host Chrome CDP / WSL1 |
-| Subcontracting & Brokerage | Verified (0 owned vehicles) | Verified | Blocked by host Chrome CDP / WSL1 |
-| Internal Fleet Management | Verified (no customer SI) | Verified | Blocked by host Chrome CDP / WSL1 |
-| Hybrid & Shared Fleet | Verified (multi-company & stock) | Verified (non-admin roles) | Blocked by host Chrome CDP / WSL1 |
+## B. Automation Matrix
+| Process | Auto-Retrieved | Auto-Calculated | Downstream Linked |
+| :--- | :--- | :--- | :--- |
+| **Freight Booking → Load → Trip** | Route origin/destination, customer, contract rates | Weight, volume, distance, load & trip totals | `Transport Load`, `Sales Invoice`, `Payment Entry` |
+| **Fuel Log & Trip Expenses** | `Logistics Trip` → `company`, `vehicle`, `driver`; `Vehicle` → `last_odometer` | `total_cost = quantity_litres * unit_price`, fuel efficiency & variance | `Stock Entry` (Company Tank), `Purchase Invoice` |
+| **Passenger POS (`VerityPOS`)** | Route stops, stop-to-stop fares, `Vehicle.seating_capacity`, company defaults | Segment occupancy, onboard count, seats available, net fare | `POS Opening Shift`, Paid `Sales Invoice` (`is_pos=1`), Credit Note (`is_return=1`) |
+| **Conductor Daily Settlement** | Unsettled `Trip Ticketing Shift`s, cash vs electronic collections, refunds | Expected cash remittance, cash shortage/overage | `Conductor Daily Settlement`, `Journal Entry` |
 
-## 4. Overall Determination
-- **Backend, Financial Integration, Concurrency & Security**: **VERIFIED (19 / 19 tests passed)**
-- **Interactive Browser UAT**: **Pending** — Windows host Chrome did not expose `DevToolsActivePort` and WSL1 headless Chromium hung on CDP IPC (`login.png` rendered cleanly via headless Chrome CLI). Full commercial UI sign-off requires running the interactive browser UAT checklist on a host with Chrome remote debugging enabled (or WSL2 / native Linux).
+## C. Operational Certification Matrix (`25 / 25` Automated Tests Passed)
+| Business Model | Automated Regression | Financial / GL / Zero-SLE | Live Site (`logistics.veritypack.cloud`) | Interactive Browser UAT |
+| :--- | :--- | :--- | :--- | :--- |
+| Freight Transportation | Verified | Verified | Verified (`200 OK` + demo data + reports) | Pending host Chrome CDP |
+| Subcontracting & Brokerage | Verified (`0` owned vehicles) | Verified (`PO`/`PI`/`SI`) | Verified | Pending host Chrome CDP |
+| Scheduled Passenger | Verified | Verified (shared capacity) | Verified (`200 OK` + reports) | Pending host Chrome CDP |
+| Commuter & VerityPOS (`/pos`) | Verified (`Scenarios A–K`) | Verified (`is_pos=1`, `0` SLEs) | Verified (`POSA-OS-26-0000001`, `/pos` `200 OK`) | Pending host Chrome CDP |
+| Charter Transportation | Verified | Verified | Verified | Pending host Chrome CDP |
+| Internal Fleet Management | Verified | Verified (`0` customer invoices) | Verified | Pending host Chrome CDP |
+| Shared Fleet, Fuel, Maintenance, Tyres | Verified | Verified (`Stock Entry`, `GL Entry`) | Verified | Pending host Chrome CDP |
+
+## D. Final Determination
+- **Status**: **Conditionally Ready** — All **25 / 25** automated backend/integration tests pass (`0` failures, `0` skipped), all live HTTPS routes (`/pos`, all 4 workspaces, and all 23 Script Reports) are verified on `logistics.veritypack.cloud`, and `VERITYCORE_UI_UX_STANDARD.md` is published. Full **Commercially Ready** sign-off requires interactive browser UAT execution on a desktop Chrome/WSL2 session with CDP enabled.

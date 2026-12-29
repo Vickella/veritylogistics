@@ -175,5 +175,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "policy_name",
+ "show_title_field_in_link": 1,
+ "search_fields": "policy_name,pricing_basis"
 }
