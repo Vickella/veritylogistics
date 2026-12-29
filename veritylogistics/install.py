@@ -69,6 +69,13 @@ def _sync_passenger_workspace_shortcuts():
         frappe.clear_cache(doctype="Workspace")
 
 
+def _ensure_own_workspaces_visible():
+    """Ensure VerityLogistics and its child workspaces remain visible and public."""
+    for name in ("VerityLogistics", "Freight Transport", "Passenger Transport", "Fleet Management"):
+        if frappe.db.exists("Workspace", name):
+            frappe.db.set_value("Workspace", name, {"is_hidden": 0, "public": 1}, update_modified=False)
+
+
 def after_install():
     """Run idempotent setup on app installation."""
     create_roles()
@@ -76,6 +83,7 @@ def after_install():
     seed_master_data()
     _sync_pos_next_passenger_hook()
     _sync_passenger_workspace_shortcuts()
+    _ensure_own_workspaces_visible()
     frappe.db.commit()
 
 
@@ -124,4 +132,5 @@ def after_migrate():
     _cleanup_legacy_workspaces()
     _sync_pos_next_passenger_hook()
     _sync_passenger_workspace_shortcuts()
+    _ensure_own_workspaces_visible()
     _backfill_human_readable_titles()
