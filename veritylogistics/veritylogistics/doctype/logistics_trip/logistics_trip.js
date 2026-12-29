@@ -32,6 +32,36 @@ frappe.ui.form.on("Logistics Trip", {
                 driver: frm.doc.primary_driver,
             });
         }, __("Operations"));
+        frm.add_custom_button(__("Issue Driver Advance"), () => {
+            frappe.new_doc("Driver Advance", {
+                company: frm.doc.company,
+                trip: frm.doc.name,
+                vehicle: frm.doc.vehicle,
+                driver: frm.doc.primary_driver,
+            });
+        }, __("Operations"));
+        frm.add_custom_button(__("Log Inspection"), () => {
+            frappe.new_doc("Vehicle Inspection", {
+                company: frm.doc.company,
+                trip: frm.doc.name,
+                vehicle: frm.doc.vehicle,
+                driver: frm.doc.primary_driver,
+            });
+        }, __("Compliance"));
+        frm.add_custom_button(__("Report Incident"), () => {
+            frappe.new_doc("Logistics Incident", {
+                company: frm.doc.company,
+                trip: frm.doc.name,
+                vehicle: frm.doc.vehicle,
+                driver: frm.doc.primary_driver,
+            });
+        }, __("Compliance"));
+        frm.add_custom_button(__("Trip Profitability"), () => {
+            frappe.set_route("query-report", "Trip Profitability", {
+                company: frm.doc.company,
+                vehicle: frm.doc.vehicle,
+            });
+        }, __("View"));
         if (frm.doc.is_subcontracted && frm.doc.external_transporter && !frm.doc.subcontractor_purchase_invoice) {
             frm.add_custom_button(__("Create Subcontractor Invoice"), () => {
                 frm.call("generate_subcontractor_invoice", { submit: false }).then((r) => {
@@ -39,5 +69,5 @@ frappe.ui.form.on("Logistics Trip", {
                 });
             }, __("Billing"));
         }
-    }
+    },
 });

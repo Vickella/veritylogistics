@@ -108,17 +108,82 @@ def get_enabled_features(company=None):
     return res
 
 
+def _validate_company_access(company):
+    """Ensure the current user is permitted to access the target company (enforces User Permissions)."""
+    if not company:
+        return
+    if not frappe.db.exists("Company", company):
+        frappe.throw(_("Company {0} does not exist.").format(company))
+    if frappe.session.user == "Administrator":
+        return
+    allowed_companies = [
+        d.get("doc")
+        for d in (frappe.permissions.get_user_permissions(frappe.session.user).get("Company") or [])
+        if d.get("doc")
+    ]
+    if allowed_companies and company not in allowed_companies:
+        frappe.throw(
+            _("You are not permitted to view or modify Logistics Settings for company {0}.").format(company),
+            frappe.PermissionError,
+        )
+
+
 @frappe.whitelist()
 def get_company_settings_for_ui(company=None):
     """Return merged settings values and override status for the unified Logistics Settings UI."""
     frappe.has_permission("Logistics Settings", "read", throw=True)
-    target_company = company or frappe.defaults.get_user_default("Company") or frappe.db.get_single_value("Logistics Settings", "default_company")
+    target_company = (
+        company
+        or frappe.defaults.get_user_default("Company")
+        or frappe.db.get_single_value("Logistics Settings", "default_company")
+    )
+    if target_company:
+        _validate_company_access(target_company)
     merged = get_logistics_settings(target_company)
     has_override = bool(target_company and frappe.db.exists("Logistics Company Settings", target_company))
     return {
         "company": target_company,
         "has_company_override": has_override,
         "values": merged,
+    }
+
+
+@frappe.whitelist()
+def save_company_settings(company, values=None):
+    """Persist company-specific settings directly to Logistics Company Settings without mutating global Singles."""
+    import json
+
+    if not company:
+        frappe.throw(_("Company is required to save company-specific Logistics Settings."))
+    frappe.has_permission("Logistics Settings", "write", throw=True)
+    _validate_company_access(company)
+
+    if isinstance(values, str):
+        values = json.loads(values)
+    values = values or {}
+
+    is_new = not frappe.db.exists("Logistics Company Settings", company)
+    frappe.has_permission("Logistics Company Settings", "create" if is_new else "write", throw=True)
+
+    if is_new:
+        cs = frappe.new_doc("Logistics Company Settings")
+        cs.company = company
+    else:
+        cs = frappe.get_doc("Logistics Company Settings", company)
+
+    meta = frappe.get_meta("Logistics Company Settings")
+    for fieldname, val in values.items():
+        if fieldname in ("name", "doctype", "company", "owner", "creation", "modified", "modified_by"):
+            continue
+        if meta.has_field(fieldname):
+            cs.set(fieldname, val)
+
+    cs.save()
+    frappe.clear_cache(doctype="Logistics Company Settings")
+    return {
+        "company": company,
+        "has_company_override": True,
+        "values": get_logistics_settings(company),
     }
 
 

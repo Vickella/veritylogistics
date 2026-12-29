@@ -11,6 +11,13 @@ app_include_css = "/assets/veritylogistics/css/veritylogistics.css"
 
 doctype_js = {
     "POS Profile": "public/js/pos_profile.js",
+    "Vehicle": "public/js/vehicle.js",
+    "Supplier": "public/js/supplier.js",
+}
+
+override_doctype_dashboards = {
+    "Vehicle": "veritylogistics.services.dashboard_service.extend_vehicle_dashboard",
+    "Supplier": "veritylogistics.services.dashboard_service.extend_supplier_dashboard",
 }
 
 add_to_apps_screen = [

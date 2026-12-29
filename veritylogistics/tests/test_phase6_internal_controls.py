@@ -315,8 +315,12 @@ class TestPhase6InternalControls(FrappeTestCase):
         self.assertNotIn(other_trip, [t["name"] for t in ctx["trips"]])
 
     def test_07_unified_logistics_settings_and_workspace_consolidation(self):
-        """Unified Logistics Settings syncs per-company overrides and workspace exposes only one settings link."""
-        from veritylogistics.services.settings_service import get_company_settings_for_ui, get_logistics_settings
+        """Unified Logistics Settings saves per-company via save_company_settings without mutating global Singles."""
+        from veritylogistics.services.settings_service import (
+            get_company_settings_for_ui,
+            get_logistics_settings,
+            save_company_settings,
+        )
 
         frappe.set_user("Administrator")
         other_co = _ensure_company("Phase6 Unified Co", "P6U")
@@ -326,14 +330,21 @@ class TestPhase6InternalControls(FrappeTestCase):
         lcs_other.enable_commuter_transport = 0
         lcs_other.save(ignore_permissions=True)
 
-        # Save unified Logistics Settings for self.company with commuter=1, freight=0
-        ls = frappe.get_single("Logistics Settings")
-        ls.company = self.company
-        ls.enable_freight_transport = 0
-        ls.enable_commuter_transport = 1
-        ls.save(ignore_permissions=True)
+        # Record global Singles baseline before company save
+        frappe.db.set_single_value("Logistics Settings", "enable_freight_transport", 1)
+        frappe.db.set_single_value("Logistics Settings", "enable_commuter_transport", 1)
 
-        # Verify self.company override updated and other_co override preserved
+        # Save self.company via save_company_settings with freight=0, commuter=1
+        save_company_settings(
+            self.company,
+            {"enable_freight_transport": 0, "enable_commuter_transport": 1},
+        )
+
+        # Verify global Singles was NOT overwritten by company save
+        self.assertEqual(int(frappe.db.get_single_value("Logistics Settings", "enable_freight_transport")), 1)
+        self.assertEqual(int(frappe.db.get_single_value("Logistics Settings", "enable_commuter_transport")), 1)
+
+        # Verify self.company and other_co remain completely independent
         self.assertEqual(int(get_logistics_settings(self.company).get("enable_commuter_transport")), 1)
         self.assertEqual(int(get_logistics_settings(self.company).get("enable_freight_transport")), 0)
         self.assertEqual(int(get_logistics_settings(other_co).get("enable_freight_transport")), 1)
@@ -352,3 +363,48 @@ class TestPhase6InternalControls(FrappeTestCase):
             frappe.db.count("Workspace Link", {"link_to": "Logistics Settings", "parenttype": "Workspace"}),
             1,
         )
+
+    def test_08_settings_company_permission_isolation_dashboards_and_report_grouping(self):
+        """Restricted users cannot read/save another company's settings; dashboards and grouped profitability execute."""
+        from veritylogistics.services.dashboard_service import extend_supplier_dashboard, extend_vehicle_dashboard
+        from veritylogistics.services.settings_service import get_company_settings_for_ui, save_company_settings
+        from veritylogistics.veritylogistics.doctype.freight_booking.freight_booking_dashboard import get_data as fb_dash
+        from veritylogistics.veritylogistics.doctype.logistics_trip.logistics_trip_dashboard import get_data as trip_dash
+        from veritylogistics.veritylogistics.report.trip_profitability.trip_profitability import execute as exec_tp
+
+        other_co = _ensure_company("Phase6 Unified Co", "P6U")
+        frappe.set_user("Administrator")
+        if not frappe.db.exists("User Permission", {"user": self.user1, "allow": "Company", "for_value": self.company}):
+            frappe.get_doc({
+                "doctype": "User Permission",
+                "user": self.user1,
+                "allow": "Company",
+                "for_value": self.company,
+            }).insert(ignore_permissions=True)
+
+        # Grant Logistics Manager temporarily to test company-level isolation even with settings role
+        u1 = frappe.get_doc("User", self.user1)
+        u1.add_roles("Logistics Manager")
+        frappe.set_user(self.user1)
+
+        # Permitted company succeeds
+        res = get_company_settings_for_ui(self.company)
+        self.assertEqual(res["company"], self.company)
+        save_company_settings(self.company, {"enable_cargo_insurance": 1})
+
+        # Unpermitted company is blocked on both read and write
+        with self.assertRaises(frappe.PermissionError):
+            get_company_settings_for_ui(other_co)
+        with self.assertRaises(frappe.PermissionError):
+            save_company_settings(other_co, {"enable_freight_transport": 0})
+
+        frappe.set_user("Administrator")
+        # Dashboards & grouped Trip Profitability report
+        self.assertTrue(len(extend_vehicle_dashboard({})["transactions"]) >= 3)
+        self.assertTrue(len(extend_supplier_dashboard({})["transactions"]) >= 1)
+        self.assertTrue(len(fb_dash()["transactions"]) >= 2)
+        self.assertTrue(len(trip_dash()["transactions"]) >= 3)
+
+        for grp in ("Trip", "Vehicle", "External Transporter", "Company"):
+            cols, rows = exec_tp({"company": self.company, "group_by": grp})
+            self.assertTrue(len(cols) >= 5)
