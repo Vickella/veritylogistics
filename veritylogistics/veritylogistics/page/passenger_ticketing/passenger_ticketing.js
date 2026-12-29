@@ -1,4 +1,13 @@
 frappe.pages["passenger-ticketing"].on_page_load = function (wrapper) {
+    frappe.call({
+        method: "veritylogistics.services.settings_service.get_pos_redirect_url",
+        callback(r) {
+            if (r.message) {
+                window.location.href = r.message;
+            }
+        },
+    });
+
     const page = frappe.ui.make_app_page({
         parent: wrapper,
         title: __("Passenger Ticketing"),

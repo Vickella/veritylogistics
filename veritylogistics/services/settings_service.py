@@ -106,3 +106,23 @@ def get_enabled_features(company=None):
     res = {f: bool(settings.get(f, 0)) for f in FEATURE_FIELDS}
     res["enable_passenger_transport"] = is_feature_enabled("enable_passenger_transport", company)
     return res
+
+
+@frappe.whitelist()
+def get_company_settings_for_ui(company=None):
+    """Return merged settings values and override status for the unified Logistics Settings UI."""
+    frappe.has_permission("Logistics Settings", "read", throw=True)
+    target_company = company or frappe.defaults.get_user_default("Company") or frappe.db.get_single_value("Logistics Settings", "default_company")
+    merged = get_logistics_settings(target_company)
+    has_override = bool(target_company and frappe.db.exists("Logistics Company Settings", target_company))
+    return {
+        "company": target_company,
+        "has_company_override": has_override,
+        "values": merged,
+    }
+
+
+@frappe.whitelist()
+def get_pos_redirect_url():
+    """Return /pos when pos_next is installed so legacy passenger-ticketing links open VerityPOS."""
+    return "/pos" if "pos_next" in frappe.get_installed_apps() else None

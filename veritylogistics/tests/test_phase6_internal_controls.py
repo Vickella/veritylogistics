@@ -313,3 +313,42 @@ class TestPhase6InternalControls(FrappeTestCase):
         ctx = get_veritypos_passenger_context()
         self.assertTrue(all(p["company"] == self.company for p in ctx["passenger_profiles"]))
         self.assertNotIn(other_trip, [t["name"] for t in ctx["trips"]])
+
+    def test_07_unified_logistics_settings_and_workspace_consolidation(self):
+        """Unified Logistics Settings syncs per-company overrides and workspace exposes only one settings link."""
+        from veritylogistics.services.settings_service import get_company_settings_for_ui, get_logistics_settings
+
+        frappe.set_user("Administrator")
+        other_co = _ensure_company("Phase6 Unified Co", "P6U")
+        _ensure_logistics_company_settings(other_co)
+        lcs_other = frappe.get_doc("Logistics Company Settings", other_co)
+        lcs_other.enable_freight_transport = 1
+        lcs_other.enable_commuter_transport = 0
+        lcs_other.save(ignore_permissions=True)
+
+        # Save unified Logistics Settings for self.company with commuter=1, freight=0
+        ls = frappe.get_single("Logistics Settings")
+        ls.company = self.company
+        ls.enable_freight_transport = 0
+        ls.enable_commuter_transport = 1
+        ls.save(ignore_permissions=True)
+
+        # Verify self.company override updated and other_co override preserved
+        self.assertEqual(int(get_logistics_settings(self.company).get("enable_commuter_transport")), 1)
+        self.assertEqual(int(get_logistics_settings(self.company).get("enable_freight_transport")), 0)
+        self.assertEqual(int(get_logistics_settings(other_co).get("enable_freight_transport")), 1)
+        self.assertEqual(int(get_logistics_settings(other_co).get("enable_commuter_transport")), 0)
+
+        ui_other = get_company_settings_for_ui(other_co)
+        self.assertTrue(ui_other["has_company_override"])
+        self.assertEqual(int(ui_other["values"]["enable_freight_transport"]), 1)
+
+        # Verify only Logistics Settings (and zero Logistics Company Settings) appears in Workspaces
+        self.assertEqual(
+            frappe.db.count("Workspace Link", {"link_to": "Logistics Company Settings", "parenttype": "Workspace"}),
+            0,
+        )
+        self.assertGreaterEqual(
+            frappe.db.count("Workspace Link", {"link_to": "Logistics Settings", "parenttype": "Workspace"}),
+            1,
+        )

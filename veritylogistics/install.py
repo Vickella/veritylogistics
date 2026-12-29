@@ -96,7 +96,7 @@ def after_install():
 
 
 def _cleanup_legacy_workspaces():
-    """Remove superseded prefixed child workspace records after renaming to concise sidebar labels."""
+    """Remove superseded prefixed child workspace records and redundant settings links."""
     legacy_names = (
         "VerityLogistics Freight",
         "VerityLogistics Passenger",
@@ -107,6 +107,17 @@ def _cleanup_legacy_workspaces():
         if frappe.db.exists("Workspace", name):
             frappe.delete_doc("Workspace", name, force=1, ignore_permissions=True)
             removed = True
+
+    # Ensure Logistics Company Settings is not exposed as a separate workspace link
+    stale_links = frappe.get_all(
+        "Workspace Link",
+        filters={"link_to": "Logistics Company Settings", "parenttype": "Workspace"},
+        fields=["name", "parent"],
+    )
+    for ln in stale_links:
+        frappe.db.delete("Workspace Link", {"name": ln.name})
+        removed = True
+
     if removed:
         frappe.clear_cache(doctype="Workspace")
 

@@ -5,54 +5,101 @@
  "engine": "InnoDB",
  "field_order": [
   "general_tab",
+  "company",
   "default_company",
+  "default_branch",
+  "default_cost_center",
+  "col_gen",
   "default_currency",
   "distance_uom",
   "weight_uom",
-  "volume_uom",
   "fuel_uom",
-  "col_gen",
-  "default_billing_policy",
-  "invoice_generation_policy",
-  "allow_overbooking_override",
-  "require_pod_for_invoicing",
-  "require_pre_trip_inspection",
-  "features_tab",
+  "settings_sync_note",
+  "operational_models_tab",
+  "nature_sec",
   "enable_freight_transport",
   "enable_scheduled_passenger",
   "enable_commuter_transport",
   "enable_charter_transport",
-  "enable_passenger_transport",
-  "enable_fleet_management",
-  "enable_subcontracted_transport",
+  "col_nat1",
   "enable_internal_transport",
-  "enable_passenger_ticketing",
-  "col_feat",
-  "enable_veritypos_ticketing",
-  "enable_seat_reservations",
+  "enable_subcontracted_transport",
+  "enable_fleet_management",
+  "enable_passenger_transport",
+  "freight_tab",
+  "freight_disabled_note",
+  "freight_sec",
+  "enable_load_management",
   "enable_trailer_management",
-  "enable_fuel_management",
-  "enable_fuel_inventory",
+  "enable_weighbridge_recording",
+  "enable_partial_loading",
+  "enable_proof_of_delivery",
+  "col_fr2",
+  "require_pod_for_invoicing",
+  "default_billing_policy",
+  "invoice_generation_policy",
+  "allow_overbooking_override",
+  "weighbridge_variance_tolerance_pct",
+  "weighbridge_interface_mode",
+  "passenger_tab",
+  "passenger_disabled_note",
+  "passenger_sec",
+  "enable_passenger_ticketing",
+  "enable_veritypos_ticketing",
+  "default_pos_profile",
+  "walk_in_passenger_customer",
+  "ticket_print_format",
+  "enable_seat_reservations",
+  "col_pax2",
+  "enable_recurring_schedules",
+  "enable_conductor_assignments",
+  "auto_close_ticketing_at_capacity",
+  "enable_daily_conductor_settlements",
+  "enable_passenger_manifests",
+  "enable_segment_capacity_mode",
+  "fleet_tab",
   "enable_maintenance_management",
   "enable_tyre_management",
-  "enable_driver_advances",
-  "col_feat2",
+  "col_flt2",
   "enable_route_scheduling",
-  "enable_proof_of_delivery",
-  "enable_customer_portal",
-  "enable_gps_integration",
+  "require_pre_trip_inspection",
+  "fuel_tab",
+  "enable_fuel_management",
+  "enable_fuel_inventory",
+  "default_fuel_warehouse",
+  "col_fuel2",
+  "fuel_variance_tolerance_pct",
+  "enable_driver_advances",
+  "enable_expense_approvals",
+  "accounting_tab",
+  "default_income_account",
+  "passenger_income_account",
+  "brokerage_income_account",
+  "default_expense_account",
+  "fuel_expense_account",
+  "subcontractor_expense_account",
+  "col_acc2",
+  "driver_advance_account",
+  "conductor_cash_clearing_account",
+  "cash_shortage_account",
+  "default_cash_account",
+  "default_bank_account",
+  "enable_multi_currency",
+  "compliance_tab",
   "enable_cross_border",
   "enable_cargo_insurance",
-  "enable_expense_approvals",
-  "enable_multi_currency",
-  "controls_tab",
-  "fuel_variance_tolerance_pct",
-  "weighbridge_variance_tolerance_pct",
+  "col_comp2",
   "compliance_alert_days",
-  "col_ctrl",
+  "integrations_tab",
+  "enable_customer_portal",
+  "enable_gps_integration",
+  "col_int2",
   "gps_provider",
   "gps_api_endpoint",
-  "weighbridge_interface_mode"
+  "defaults_tab",
+  "default_freight_item",
+  "default_passenger_item",
+  "default_subcontract_item"
  ],
  "fields": [
   {
@@ -61,10 +108,33 @@
    "label": "General"
   },
   {
+   "description": "Select a company to view and edit its independent VerityLogistics configuration.",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Active Company",
+   "options": "Company"
+  },
+  {
    "fieldname": "default_company",
    "fieldtype": "Link",
    "label": "Default Company",
    "options": "Company"
+  },
+  {
+   "fieldname": "default_branch",
+   "fieldtype": "Link",
+   "label": "Default Branch",
+   "options": "Branch"
+  },
+  {
+   "fieldname": "default_cost_center",
+   "fieldtype": "Link",
+   "label": "Default Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "fieldname": "col_gen",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "default_currency",
@@ -85,20 +155,135 @@
    "options": "UOM"
   },
   {
-   "fieldname": "volume_uom",
-   "fieldtype": "Link",
-   "label": "Volume UOM",
-   "options": "UOM"
-  },
-  {
    "fieldname": "fuel_uom",
    "fieldtype": "Link",
    "label": "Fuel UOM",
    "options": "UOM"
   },
   {
-   "fieldname": "col_gen",
+   "fieldname": "settings_sync_note",
+   "fieldtype": "HTML",
+   "label": "Company Configuration Status"
+  },
+  {
+   "fieldname": "operational_models_tab",
+   "fieldtype": "Tab Break",
+   "label": "Operational Models"
+  },
+  {
+   "fieldname": "nature_sec",
+   "fieldtype": "Section Break",
+   "label": "Nature of Transport Operations"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_freight_transport",
+   "fieldtype": "Check",
+   "label": "Freight and Cargo Transportation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_scheduled_passenger",
+   "fieldtype": "Check",
+   "label": "Scheduled Passenger Transportation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_commuter_transport",
+   "fieldtype": "Check",
+   "label": "Commuter Bus Transportation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_charter_transport",
+   "fieldtype": "Check",
+   "label": "Charter and Institutional Transportation"
+  },
+  {
+   "fieldname": "col_nat1",
    "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_internal_transport",
+   "fieldtype": "Check",
+   "label": "Internal Fleet Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_subcontracted_transport",
+   "fieldtype": "Check",
+   "label": "Subcontracted Transportation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_fleet_management",
+   "fieldtype": "Check",
+   "label": "Shared Fleet Register"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_passenger_transport",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Passenger Transportation"
+  },
+  {
+   "fieldname": "freight_tab",
+   "fieldtype": "Tab Break",
+   "label": "Freight & Billing"
+  },
+  {
+   "depends_on": "eval:!(doc.enable_freight_transport || doc.enable_subcontracted_transport)",
+   "fieldname": "freight_disabled_note",
+   "fieldtype": "HTML",
+   "options": "<div class=\"text-muted small\">Enable <b>Freight and Cargo Transportation</b> or <b>Subcontracted Transportation</b> in the <b>Operational Models</b> tab to configure Freight & Billing settings.</div>"
+  },
+  {
+   "depends_on": "eval:doc.enable_freight_transport || doc.enable_subcontracted_transport",
+   "fieldname": "freight_sec",
+   "fieldtype": "Section Break",
+   "label": "Freight & Billing Configuration"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_load_management",
+   "fieldtype": "Check",
+   "label": "Load Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_trailer_management",
+   "fieldtype": "Check",
+   "label": "Trailer Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_weighbridge_recording",
+   "fieldtype": "Check",
+   "label": "Weighbridge Recording"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_partial_loading",
+   "fieldtype": "Check",
+   "label": "Partial Loading and Delivery"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_proof_of_delivery",
+   "fieldtype": "Check",
+   "label": "Proof of Delivery"
+  },
+  {
+   "fieldname": "col_fr2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "require_pod_for_invoicing",
+   "fieldtype": "Check",
+   "label": "Require POD Before Invoicing"
   },
   {
    "default": "Per Load",
@@ -121,70 +306,34 @@
    "label": "Allow Capacity Override (Manager Only)"
   },
   {
-   "default": "1",
-   "fieldname": "require_pod_for_invoicing",
-   "fieldtype": "Check",
-   "label": "Require POD Before Invoicing"
+   "default": "2",
+   "fieldname": "weighbridge_variance_tolerance_pct",
+   "fieldtype": "Percent",
+   "label": "Weighbridge Variance Tolerance (%)"
   },
   {
-   "default": "0",
-   "fieldname": "require_pre_trip_inspection",
-   "fieldtype": "Check",
-   "label": "Require Pre-Trip Inspection Before Dispatch"
+   "default": "Manual / API",
+   "fieldname": "weighbridge_interface_mode",
+   "fieldtype": "Select",
+   "label": "Weighbridge Interface Mode",
+   "options": "Manual / API\nSerial Bridge\nWebhook"
   },
   {
-   "fieldname": "features_tab",
+   "fieldname": "passenger_tab",
    "fieldtype": "Tab Break",
-   "label": "Enabled Features"
+   "label": "Passenger & VerityPOS"
   },
   {
-   "default": "1",
-   "fieldname": "enable_freight_transport",
-   "fieldtype": "Check",
-   "label": "Freight Transportation"
+   "depends_on": "eval:!(doc.enable_scheduled_passenger || doc.enable_commuter_transport || doc.enable_charter_transport)",
+   "fieldname": "passenger_disabled_note",
+   "fieldtype": "HTML",
+   "options": "<div class=\"text-muted small\">Enable a passenger operation under <b>Operational Models</b> (Scheduled, Commuter, or Charter) to configure Passenger & VerityPOS settings.</div>"
   },
   {
-   "default": "1",
-   "fieldname": "enable_scheduled_passenger",
-   "fieldtype": "Check",
-   "label": "Scheduled Passenger Transportation"
-  },
-  {
-   "default": "1",
-   "fieldname": "enable_commuter_transport",
-   "fieldtype": "Check",
-   "label": "Commuter Bus Transportation"
-  },
-  {
-   "default": "1",
-   "fieldname": "enable_charter_transport",
-   "fieldtype": "Check",
-   "label": "Charter and Institutional Transportation"
-  },
-  {
-   "default": "1",
-   "fieldname": "enable_passenger_transport",
-   "fieldtype": "Check",
-   "hidden": 1,
-   "label": "Passenger Transportation"
-  },
-  {
-   "default": "1",
-   "fieldname": "enable_fleet_management",
-   "fieldtype": "Check",
-   "label": "Fleet Management"
-  },
-  {
-   "default": "1",
-   "fieldname": "enable_subcontracted_transport",
-   "fieldtype": "Check",
-   "label": "Subcontracted Transportation"
-  },
-  {
-   "default": "1",
-   "fieldname": "enable_internal_transport",
-   "fieldtype": "Check",
-   "label": "Internal Transport Operations"
+   "depends_on": "eval:doc.enable_scheduled_passenger || doc.enable_commuter_transport || doc.enable_charter_transport",
+   "fieldname": "passenger_sec",
+   "fieldtype": "Section Break",
+   "label": "Passenger & VerityPOS Configuration"
   },
   {
    "default": "1",
@@ -193,14 +342,29 @@
    "label": "Passenger Ticketing"
   },
   {
-   "fieldname": "col_feat",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "0",
    "fieldname": "enable_veritypos_ticketing",
    "fieldtype": "Check",
    "label": "Enable VerityPOS Passenger Ticketing"
+  },
+  {
+   "depends_on": "eval:doc.enable_veritypos_ticketing",
+   "fieldname": "default_pos_profile",
+   "fieldtype": "Link",
+   "label": "Default Passenger Ticket POS Profile",
+   "options": "POS Profile"
+  },
+  {
+   "fieldname": "walk_in_passenger_customer",
+   "fieldtype": "Link",
+   "label": "Walk-In Passenger Customer",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "ticket_print_format",
+   "fieldtype": "Link",
+   "label": "Ticket Print Format",
+   "options": "Print Format"
   },
   {
    "default": "1",
@@ -209,22 +373,49 @@
    "label": "Seat Reservations"
   },
   {
-   "default": "1",
-   "fieldname": "enable_trailer_management",
-   "fieldtype": "Check",
-   "label": "Trailer Management"
+   "fieldname": "col_pax2",
+   "fieldtype": "Column Break"
   },
   {
    "default": "1",
-   "fieldname": "enable_fuel_management",
+   "fieldname": "enable_recurring_schedules",
    "fieldtype": "Check",
-   "label": "Fuel Management"
+   "label": "Recurring Schedules"
   },
   {
    "default": "1",
-   "fieldname": "enable_fuel_inventory",
+   "fieldname": "enable_conductor_assignments",
    "fieldtype": "Check",
-   "label": "Fuel Inventory Management"
+   "label": "Conductor Assignments"
+  },
+  {
+   "default": "1",
+   "fieldname": "auto_close_ticketing_at_capacity",
+   "fieldtype": "Check",
+   "label": "Auto Close Ticketing Shift at Capacity"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_daily_conductor_settlements",
+   "fieldtype": "Check",
+   "label": "Daily Conductor Settlements"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_passenger_manifests",
+   "fieldtype": "Check",
+   "label": "Passenger Manifests"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_segment_capacity_mode",
+   "fieldtype": "Check",
+   "label": "Segment-Based Multi-Stop Capacity"
+  },
+  {
+   "fieldname": "fleet_tab",
+   "fieldtype": "Tab Break",
+   "label": "Fleet & Maintenance"
   },
   {
    "default": "1",
@@ -239,13 +430,7 @@
    "label": "Tyre Management"
   },
   {
-   "default": "1",
-   "fieldname": "enable_driver_advances",
-   "fieldtype": "Check",
-   "label": "Driver Advances and Settlements"
-  },
-  {
-   "fieldname": "col_feat2",
+   "fieldname": "col_flt2",
    "fieldtype": "Column Break"
   },
   {
@@ -255,22 +440,141 @@
    "label": "Route Scheduling"
   },
   {
-   "default": "1",
-   "fieldname": "enable_proof_of_delivery",
-   "fieldtype": "Check",
-   "label": "Proof of Delivery"
-  },
-  {
-   "default": "1",
-   "fieldname": "enable_customer_portal",
-   "fieldtype": "Check",
-   "label": "Customer Tracking Portal"
-  },
-  {
    "default": "0",
-   "fieldname": "enable_gps_integration",
+   "fieldname": "require_pre_trip_inspection",
    "fieldtype": "Check",
-   "label": "GPS Integration"
+   "label": "Require Pre-Trip Inspection Before Dispatch"
+  },
+  {
+   "fieldname": "fuel_tab",
+   "fieldtype": "Tab Break",
+   "label": "Fuel & Expenses"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_fuel_management",
+   "fieldtype": "Check",
+   "label": "Fuel Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_fuel_inventory",
+   "fieldtype": "Check",
+   "label": "Fuel Inventory Management"
+  },
+  {
+   "fieldname": "default_fuel_warehouse",
+   "fieldtype": "Link",
+   "label": "Default Fuel Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "col_fuel2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "15",
+   "fieldname": "fuel_variance_tolerance_pct",
+   "fieldtype": "Percent",
+   "label": "Fuel Variance Tolerance (%)"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_driver_advances",
+   "fieldtype": "Check",
+   "label": "Driver Advances and Settlements"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_expense_approvals",
+   "fieldtype": "Check",
+   "label": "Expense Approvals"
+  },
+  {
+   "fieldname": "accounting_tab",
+   "fieldtype": "Tab Break",
+   "label": "Accounting & Settlement"
+  },
+  {
+   "fieldname": "default_income_account",
+   "fieldtype": "Link",
+   "label": "Freight Income Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "passenger_income_account",
+   "fieldtype": "Link",
+   "label": "Passenger Income Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "brokerage_income_account",
+   "fieldtype": "Link",
+   "label": "Brokerage Income Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "default_expense_account",
+   "fieldtype": "Link",
+   "label": "Default Transport Expense Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "fuel_expense_account",
+   "fieldtype": "Link",
+   "label": "Fuel Expense Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "subcontractor_expense_account",
+   "fieldtype": "Link",
+   "label": "Subcontractor Expense Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "col_acc2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "driver_advance_account",
+   "fieldtype": "Link",
+   "label": "Driver Advance Clearing Account (Current Asset)",
+   "options": "Account"
+  },
+  {
+   "fieldname": "conductor_cash_clearing_account",
+   "fieldtype": "Link",
+   "label": "Conductor Cash Clearing Account (Current Asset)",
+   "options": "Account"
+  },
+  {
+   "fieldname": "cash_shortage_account",
+   "fieldtype": "Link",
+   "label": "Cash Shortage / Variance Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "default_cash_account",
+   "fieldtype": "Link",
+   "label": "Default Cash Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "default_bank_account",
+   "fieldtype": "Link",
+   "label": "Default Bank Account",
+   "options": "Account"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_multi_currency",
+   "fieldtype": "Check",
+   "label": "Multi-Currency Operations"
+  },
+  {
+   "fieldname": "compliance_tab",
+   "fieldtype": "Tab Break",
+   "label": "Compliance & Controls"
   },
   {
    "default": "1",
@@ -285,33 +589,8 @@
    "label": "Cargo Insurance"
   },
   {
-   "default": "1",
-   "fieldname": "enable_expense_approvals",
-   "fieldtype": "Check",
-   "label": "Expense Approvals"
-  },
-  {
-   "default": "1",
-   "fieldname": "enable_multi_currency",
-   "fieldtype": "Check",
-   "label": "Multi-Currency Operations"
-  },
-  {
-   "fieldname": "controls_tab",
-   "fieldtype": "Tab Break",
-   "label": "Controls & Integrations"
-  },
-  {
-   "default": "15",
-   "fieldname": "fuel_variance_tolerance_pct",
-   "fieldtype": "Percent",
-   "label": "Fuel Variance Tolerance (%)"
-  },
-  {
-   "default": "2",
-   "fieldname": "weighbridge_variance_tolerance_pct",
-   "fieldtype": "Percent",
-   "label": "Weighbridge Variance Tolerance (%)"
+   "fieldname": "col_comp2",
+   "fieldtype": "Column Break"
   },
   {
    "default": "30,14,7",
@@ -320,7 +599,24 @@
    "label": "Compliance Alert Days (comma-separated)"
   },
   {
-   "fieldname": "col_ctrl",
+   "fieldname": "integrations_tab",
+   "fieldtype": "Tab Break",
+   "label": "Integrations"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_customer_portal",
+   "fieldtype": "Check",
+   "label": "Customer Tracking Portal"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_gps_integration",
+   "fieldtype": "Check",
+   "label": "GPS Integration"
+  },
+  {
+   "fieldname": "col_int2",
    "fieldtype": "Column Break"
   },
   {
@@ -337,16 +633,32 @@
    "label": "GPS API Endpoint"
   },
   {
-   "default": "Manual / API",
-   "fieldname": "weighbridge_interface_mode",
-   "fieldtype": "Select",
-   "label": "Weighbridge Interface Mode",
-   "options": "Manual / API\nSerial Bridge\nWebhook"
+   "fieldname": "defaults_tab",
+   "fieldtype": "Tab Break",
+   "label": "Defaults & Printing"
+  },
+  {
+   "fieldname": "default_freight_item",
+   "fieldtype": "Link",
+   "label": "Default Freight Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "default_passenger_item",
+   "fieldtype": "Link",
+   "label": "Default Passenger Fare Item (Non-Stock)",
+   "options": "Item"
+  },
+  {
+   "fieldname": "default_subcontract_item",
+   "fieldtype": "Link",
+   "label": "Default Subcontract Item",
+   "options": "Item"
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-28 18:00:00.000000",
+ "modified": "2026-12-29 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "VerityLogistics",
  "name": "Logistics Settings",
