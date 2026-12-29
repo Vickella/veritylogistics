@@ -1,32 +1,36 @@
-# VerityLogistics Phase VI Commercial Acceptance Report
+# VerityLogistics Final Commercial Acceptance Report
 
-**Release Version**: `1.5.0` (Phase VI: Product Simplification, Internal Controls & Final Commercial Acceptance)
+**Release Version**: `1.5.1` (Final Defect Closure & Commercial Operational Acceptance)
 **Target Platform**: Frappe Framework `15.111.1` / ERPNext `15.111.0` / VerityPOS (`pos_next`)
 **Primary Verification Site**: `https://logistics.veritypack.cloud`
+**Manual UAT Checklist**: [manual_uat_checklist.md](file:///C:/Users/havano/Documents/vt/veritylogistics/docs/manual_uat_checklist.md)
 
 ---
 
-## 1. Defects Identified & Corrected
-- **API Authorization & Separation of Duties**: Added explicit role, `POS Profile User`, `permitted_vehicles`, `permitted_routes`, and conductor-trip ownership checks across `open_conductor_pos_shift`, `start_passenger_trip`, `record_passenger_dropoff`, `transition_passenger_trip`, `refund_passenger_ticket`, `create_conductor_day_end_settlement`, `close_trip_ticketing`, and `auto_configure_passenger_pos_defaults`. Conductors can no longer self-approve (`submit=1`) settlements or run manager setup APIs.
-- **Unsafe Drop-off Fallback Removed**: Eliminated the fallback in `record_passenger_dropoff` that could drop off an unrelated booking when `alighting_stop` did not match; enforced `FOR UPDATE` locking, `boarded == 1`, and destination matching.
-- **Accounting & Payment Integrity**: Replaced broad Asset-account lookup in `_ensure_conductor_clearing_account` with explicit `Conductor Cash Clearing` lookup/creation under `Current Assets`; added company/root-type validation on `conductor_clearing_account`; rejected invalid or profile-unauthorised payment modes instead of silently substituting `Cash`; verified `Paid` status from `Sales Invoice.outstanding_amount == 0`.
-- **Single-Master Route & Fare Configuration**: Added `fare_rules` (`Passenger Fare Rule`) directly on `Logistics Route` with precedence `Passenger Schedule` → `Logistics Route` → `Logistics Trip.default_fare`.
-- **Whole-App Contextual Actions & Link Filters**: Added contextual action buttons on `Logistics Trip` (Freight & Passenger), `Vehicle`, and `Supplier` (`is_external_transporter`), and fixed `Vehicle.operational_status` filter values.
+## 1. Closed Internal Control, Accounting & POS Defects
+- **Company, Role & Profile Binding**: Added `_assert_passenger_api_role()` and `_assert_company_access()` across all 12 whitelisted passenger APIs; bound `POS Profile`, `POS Opening Shift`, `Company`, `Conductor`, `Vehicle`, `Route`, and `Logistics Trip` together; rejected cross-company users, unpermitted vehicles/routes (even when permission tables are empty), and unauthorised discount/fare overrides.
+- **Strict Drop-Off & Transition Controls**: Removed unsafe fallback in `record_passenger_dropoff`; enforced `FOR UPDATE` locking, `boarded == 1`, destination matching, and valid trip status transitions.
+- **Settlement & Clearing Account Integrity**: Derived `opening_cash_float` from `POS Opening Shift Detail` and `approved_cash_expenses` from approved `Transport Expense` records; blocked Conductor self-approval (`submit=1`); replaced broad Asset lookup with explicit `Conductor Cash Clearing` under `Current Assets`.
+- **Native VerityPOS Shift Closing**: Added `Close POS Shift` in `veritypos_passenger.js` invoking `pos_next.api.shifts.get_closing_shift_data` and `pos_next.api.shifts.submit_closing_shift`.
 
-## 2. Automated Regression Results (`28 / 28 PASSED`)
-- `bench --site logistics-test.local run-tests --app veritylogistics` → **`Ran 28 tests in 265.961s — OK`** (`0` failures, `0` skipped), covering:
-  - Phase I–IV Freight, Brokerage, Charter, Internal Fleet, Fuel Stock, Maintenance, Tyres, Concurrency (`19` tests)
-  - Phase V VerityPOS Passenger Integration, Multi-Stop Pickups/Drop-offs, Warehouse-Free `POS Profile`, Zero SLE (`6` tests)
-  - Phase VI Internal Controls, Conductor Permissions, Strict Drop-off, Payment Integrity & Clearing Account Specificity (`3` tests)
+## 2. Worked 18-Seat Financial Integrity Verification (`test_05_worked_18_seat_multi_trip_financial_integrity`)
+- **Trip 1**: 10 passengers (`Stop A → Stop C` @ `USD 8.00` = `USD 80.00` Cash), plus `USD 10.00` approved `Transport Expense`.
+- **Trip 2**: 5 passengers (`Stop A → Stop B` @ `USD 4.00` = `USD 20.00` Cash).
+- **Consolidated `Conductor Daily Settlement`**:
+  - Gross Ticket Revenue: `USD 100.00`
+  - Approved Cash Expenses: `USD 10.00`
+  - Expected Cash Remittance: `USD 90.00`
+  - Actual Cash Remitted: `USD 85.00`
+  - Cash Shortage: `USD 5.00`
+  - Stock Ledger Entries (`SLE`): **`0`**
 
-## 3. Operational Model Certification
-| Operational Model | Backend & Accounting | Permissions & Controls | Live Site (`logistics.veritypack.cloud`) | Interactive Browser UAT |
-| :--- | :--- | :--- | :--- | :--- |
-| Owned & Shared Freight | Verified | Verified | Verified (`200 OK` + reports) | Pending host Chrome CDP |
-| Subcontracted & Brokerage | Verified (`0` owned vehicles) | Verified | Verified (`200 OK` + reports) | Pending host Chrome CDP |
-| Scheduled & Commuter Passenger (`VerityPOS`) | Verified (`0` SLEs, `is_pos=1`) | Verified (Conductor UAT + `403` gates) | Verified (`/pos` `200 OK` + live Conductor flow) | Pending host Chrome CDP |
-| Charter Transportation | Verified | Verified | Verified | Pending host Chrome CDP |
-| Internal Fleet & Hybrid | Verified (`0` customer invoices) | Verified | Verified | Pending host Chrome CDP |
+## 3. Automated Regression Results (`30 / 30 PASSED`)
+- `test_veritylogistics`: **6 / 6 PASSED**
+- `test_phase2_passenger_veritypos_and_settlement`: **3 / 3 PASSED**
+- `test_phase3_comprehensive`: **5 / 5 PASSED**
+- `test_phase4_commercial_certification`: **5 / 5 PASSED**
+- `test_veritypos_passenger_integration`: **6 / 6 PASSED**
+- `test_phase6_internal_controls`: **5 / 5 PASSED**
 
 ## 4. Final Determination
-- **Status**: **Conditionally Ready** — All **28 / 28** automated tests pass, all live HTTPS routes, Conductor-role API/UAT flows, and accounting/stock controls are verified on `logistics.veritypack.cloud`. Interactive visual browser UAT on a desktop Chrome/WSL2 session with CDP enabled remains the final sign-off item.
+- **Status**: **Conditionally Ready** — All **30 / 30** automated tests pass, live HTTPS routes, non-Admin Conductor flows, and accounting/zero-SLE controls are verified on `logistics.veritypack.cloud`. Interactive visual browser UAT (using `docs/manual_uat_checklist.md` on a desktop browser / WSL2 with CDP) remains the final sign-off step.

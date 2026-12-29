@@ -200,7 +200,7 @@ class TestVerityPOSPassengerIntegration(FrappeTestCase):
         self.assertTrue(ctx["is_passenger_mode"])
         self.assertEqual(ctx["conductor"], self.cond)
 
-        trip = start_passenger_trip(pos_profile=self.pos_profile, vehicle=self.veh_18, route=self.route_name, default_fare=5.0)
+        trip = start_passenger_trip(pos_profile=self.pos_profile, vehicle=self.veh_18, route=self.route_name)
         res1 = sell_passenger_tickets(trip=trip, passenger_count=17, payment_method="Cash", pos_profile=self.pos_profile, pos_opening_shift=shift_res["pos_opening_shift"])
         si = frappe.get_doc("Sales Invoice", res1["sales_invoice"])
         self.assertEqual(si.docstatus, 1)
@@ -287,7 +287,7 @@ class TestVerityPOSPassengerIntegration(FrappeTestCase):
 
     def test_scenario_i_j_concurrency_and_pos_compatibility(self):
         """Scenarios I & J: Concurrent last-seat race (1 wins, 1 fails) + Retail POS unaffected + all Passenger Reports execute."""
-        trip = start_passenger_trip(pos_profile=self.pos_profile, vehicle=self.veh_18, route=self.route_name, default_fare=5.0)
+        trip = start_passenger_trip(pos_profile=self.pos_profile, vehicle=self.veh_18, route=self.route_name)
         sell_passenger_tickets(trip=trip, passenger_count=17, payment_method="Cash", pos_profile=self.pos_profile)
         frappe.db.commit()
 

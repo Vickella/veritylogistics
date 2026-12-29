@@ -117,6 +117,7 @@
                         ${profiles.map((p) => `<option value="${esc(p.name)}" ${activeProfile && p.name === activeProfile.name ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
                     </select>
                     ${!ctx.open_pos_shift && activeProfile ? `<button class="vl-btn vl-btn-success" id="vl-open-pos-shift-btn">Open POS Shift</button>` : ""}
+                    ${ctx.open_pos_shift ? `<button class="vl-btn vl-btn-warning" id="vl-close-pos-shift-btn">Close POS Shift</button>` : ""}
                     <button class="vl-btn vl-btn-light" id="vl-refresh-pos-btn">Refresh</button>
                     <a class="vl-btn vl-btn-light" href="/app/passenger-transport" style="text-decoration:none;">Desk</a>
                 </div>
@@ -278,6 +279,32 @@
             try {
                 await callApi("open_conductor_pos_shift", { pos_profile: state.selectedProfile });
                 await loadContext();
+            } catch (err) {
+                setMsg(esc(err.message), "#dc2626");
+            }
+        });
+
+        document.getElementById("vl-close-pos-shift-btn")?.addEventListener("click", async () => {
+            if (!state.ctx || !state.ctx.open_pos_shift) return;
+            try {
+                const res = await fetch("/api/method/pos_next.api.shifts.get_closing_shift_data", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json", "X-Frappe-CSRF-Token": getCsrf() },
+                    body: JSON.stringify({ opening_shift: state.ctx.open_pos_shift.name }),
+                });
+                const d = await res.json();
+                if (!res.ok || d.exc) throw new Error(d.exception || "Failed to load closing shift");
+                const sub = await fetch("/api/method/pos_next.api.shifts.submit_closing_shift", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json", "X-Frappe-CSRF-Token": getCsrf() },
+                    body: JSON.stringify({ closing_shift: d.message }),
+                });
+                const sd = await sub.json();
+                if (!sub.ok || sd.exc) throw new Error(sd.exception || "Failed to submit closing shift");
+                await loadContext();
+                setMsg(`Closed POS Shift: <strong>${esc(sd.message && sd.message.name)}</strong>`, "#15803d");
             } catch (err) {
                 setMsg(esc(err.message), "#dc2626");
             }

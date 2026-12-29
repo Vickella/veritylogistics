@@ -134,7 +134,7 @@ class TestPhase6InternalControls(FrappeTestCase):
         with self.assertRaises(frappe.PermissionError):
             start_passenger_trip(pos_profile=self.profile, vehicle=self.veh_other, route=self.route_name)
 
-        trip = start_passenger_trip(pos_profile=self.profile, vehicle=self.veh_allowed, route=self.route_name, default_fare=8.0)
+        trip = start_passenger_trip(pos_profile=self.profile, vehicle=self.veh_allowed, route=self.route_name)
         sell_passenger_tickets(trip=trip, passenger_count=2, payment_method="Cash", boarding_stop=self.loc_a, alighting_stop=self.loc_c, pos_profile=self.profile)
 
         # Conductor cannot self-submit (submit=1) settlement
@@ -143,7 +143,7 @@ class TestPhase6InternalControls(FrappeTestCase):
 
     def test_02_strict_dropoff_and_route_fare_precedence(self):
         """Drop-offs must reject mismatched destinations and unboarded reservations; route-level fare_rules resolve automatically."""
-        trip = start_passenger_trip(pos_profile=self.profile, vehicle=self.veh_allowed, route=self.route_name, default_fare=8.0)
+        trip = start_passenger_trip(pos_profile=self.profile, vehicle=self.veh_allowed, route=self.route_name)
         # Route-level fare_rules resolution
         self.assertEqual(resolve_passenger_fare(trip, self.loc_a, self.loc_b)["fare"], 4.0)
         self.assertEqual(resolve_passenger_fare(trip, self.loc_a, self.loc_c)["fare"], 8.0)
@@ -179,10 +179,86 @@ class TestPhase6InternalControls(FrappeTestCase):
         self.assertTrue(clearing)
         self.assertIn("Conductor", frappe.db.get_value("Account", clearing, "account_name"))
 
-        trip = start_passenger_trip(pos_profile=self.profile, vehicle=self.veh_allowed, route=self.route_name, default_fare=8.0)
+        trip = start_passenger_trip(pos_profile=self.profile, vehicle=self.veh_allowed, route=self.route_name)
         with self.assertRaises(frappe.ValidationError):
             sell_passenger_tickets(trip=trip, passenger_count=1, payment_method="NonExistentPay", pos_profile=self.profile)
 
         if frappe.db.exists("Mode of Payment", "Card"):
             with self.assertRaises(frappe.PermissionError):
                 sell_passenger_tickets(trip=trip, passenger_count=1, payment_method="Card", pos_profile=self.profile)
+
+    def test_04_role_company_discount_fare_and_transition_gates(self):
+        """Users without logistics roles, cross-company users, conductor discounts/fare overrides, and invalid transitions are blocked."""
+        from veritylogistics.services.passenger_pos_service import get_veritypos_passenger_context, transition_passenger_trip
+
+        no_role_user = "p6c_norole@example.com"
+        if not frappe.db.exists("User", no_role_user):
+            frappe.get_doc({
+                "doctype": "User",
+                "email": no_role_user,
+                "first_name": "No",
+                "last_name": "Role",
+                "send_welcome_email": 0,
+            }).insert(ignore_permissions=True)
+        frappe.set_user(no_role_user)
+        with self.assertRaises(frappe.PermissionError):
+            get_veritypos_passenger_context()
+
+        frappe.set_user(self.user1)
+        # Conductor cannot override trip default_fare
+        with self.assertRaises(frappe.PermissionError):
+            start_passenger_trip(pos_profile=self.profile, vehicle=self.veh_allowed, route=self.route_name, default_fare=1.0)
+
+        trip = start_passenger_trip(pos_profile=self.profile, vehicle=self.veh_allowed, route=self.route_name)
+        # Conductor cannot apply discount when allow_discount_change is disabled
+        with self.assertRaises(frappe.PermissionError):
+            sell_passenger_tickets(trip=trip, passenger_count=1, payment_method="Cash", discount_amount=1.0, pos_profile=self.profile)
+
+        # Invalid transition: depart twice or depart after complete
+        transition_passenger_trip(trip, "depart")
+        with self.assertRaises(frappe.ValidationError):
+            transition_passenger_trip(trip, "depart")
+        transition_passenger_trip(trip, "complete")
+        with self.assertRaises(frappe.ValidationError):
+            transition_passenger_trip(trip, "depart")
+
+    def test_05_worked_18_seat_multi_trip_financial_integrity(self):
+        """Worked 18-seat multi-trip example verifying revenue, approved expenses, cash variance, GL balance, and 0 SLEs."""
+        from frappe.utils import flt
+        from veritylogistics.services.passenger_pos_service import transition_passenger_trip
+
+        # Clear any prior unsettled shifts for cond1 so settlement numbers are exact
+        for old_s in frappe.get_all("Trip Ticketing Shift", filters={"conductor": self.cond1, "conductor_settlement": ["is", "not set"]}, pluck="name"):
+            frappe.db.set_value("Trip Ticketing Shift", old_s, "conductor_settlement", "IGNORED-PRE")
+
+        # Trip 1: 10 pax A->C @ 8.0 = 80.0 (Cash), plus 1 approved Transport Expense = 10.0
+        t1 = start_passenger_trip(pos_profile=self.profile, vehicle=self.veh_allowed, route=self.route_name, default_fare=8.0)
+        s1 = sell_passenger_tickets(trip=t1, passenger_count=10, payment_method="Cash", boarding_stop=self.loc_a, alighting_stop=self.loc_c, pos_profile=self.profile)
+        frappe.get_doc({
+            "doctype": "Transport Expense",
+            "company": self.company,
+            "trip": t1,
+            "vehicle": self.veh_allowed,
+            "expense_date": nowdate(),
+            "expense_category": "Tolls",
+            "amount": 10.0,
+            "currency": "USD",
+            "status": "Approved",
+        }).insert(ignore_permissions=True)
+        transition_passenger_trip(t1, "complete")
+
+        # Trip 2: 5 pax A->B @ 4.0 = 20.0 (Cash)
+        t2 = start_passenger_trip(pos_profile=self.profile, vehicle=self.veh_allowed, route=self.route_name, default_fare=8.0)
+        s2 = sell_passenger_tickets(trip=t2, passenger_count=5, payment_method="Cash", boarding_stop=self.loc_a, alighting_stop=self.loc_b, pos_profile=self.profile)
+        transition_passenger_trip(t2, "complete")
+
+        # Expected cash = (80 + 20) - 10 approved expense = 90.0; remit 85.0 -> 5.0 shortage
+        stl_res = create_conductor_day_end_settlement(company=self.company, conductor=self.cond1, actual_cash_counted=85.0, submit=1)
+        stl = frappe.get_doc("Conductor Daily Settlement", stl_res["settlement"])
+        self.assertAlmostEqual(flt(stl.gross_ticket_revenue), 100.0, places=2)
+        self.assertAlmostEqual(flt(stl.approved_cash_expenses), 10.0, places=2)
+        self.assertAlmostEqual(flt(stl.expected_cash_remittance), 90.0, places=2)
+        self.assertAlmostEqual(flt(stl.cash_shortage), 5.0, places=2)
+
+        # Verify 0 SLEs across both POS invoices
+        self.assertEqual(frappe.db.count("Stock Ledger Entry", {"voucher_no": ["in", [s1["sales_invoice"], s2["sales_invoice"]]]}), 0)

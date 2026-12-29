@@ -117,6 +117,12 @@ def _get_route_stops(route_name):
 @frappe.whitelist()
 def get_veritypos_passenger_context(pos_profile=None, company=None):
     """Return full VerityPOS Passenger Ticketing context for the current user."""
+    _assert_passenger_api_role()
+    if company:
+        _assert_company_access(company)
+    if pos_profile:
+        _assert_pos_profile_access(pos_profile)
+        _assert_company_access(frappe.db.get_value("POS Profile", pos_profile, "company"))
     user = frappe.session.user
     roles = set(frappe.get_roles(user))
     broad = {"System Manager", "Logistics Manager", "Passenger Transport Manager", "Ticketing Officer"}
@@ -211,6 +217,30 @@ def _is_broad_passenger_manager(user=None):
     return bool(roles & {"System Manager", "Logistics Manager", "Passenger Transport Manager", "Ticketing Officer"})
 
 
+def _assert_passenger_api_role(user=None):
+    u = user or frappe.session.user
+    if u == "Administrator":
+        return
+    allowed = {
+        "System Manager", "Logistics Manager", "Passenger Transport Manager",
+        "Ticketing Officer", "Conductor", "Transport Dispatcher", "Transport Accountant",
+    }
+    if not (set(frappe.get_roles(u)) & allowed):
+        frappe.throw(_("User {0} does not have VerityLogistics passenger permissions.").format(u), frappe.PermissionError)
+
+
+def _assert_company_access(company):
+    if not company:
+        return
+    user = frappe.session.user
+    if user == "Administrator" or "System Manager" in frappe.get_roles(user):
+        return
+    from frappe.core.doctype.user_permission.user_permission import get_permitted_documents
+    permitted = get_permitted_documents("Company")
+    if permitted and company not in permitted:
+        frappe.throw(_("User {0} is not permitted to access Company {1}.").format(user, company), frappe.PermissionError)
+
+
 def _assert_manager_role():
     roles = set(frappe.get_roles(frappe.session.user))
     if not (roles & {"System Manager", "Logistics Manager", "Passenger Transport Manager"}):
@@ -241,10 +271,14 @@ def _assert_trip_conductor_or_manager(trip_doc):
 @frappe.whitelist()
 def open_conductor_pos_shift(pos_profile, opening_balances=None):
     """Open a real POS Opening Shift for the selected Passenger Ticketing POS Profile."""
+    _assert_passenger_api_role()
     if not is_pos_next_installed():
         frappe.throw(_("VerityPOS (pos_next) is not installed on this site."))
     _assert_pos_profile_access(pos_profile)
     prof = frappe.get_doc("POS Profile", pos_profile)
+    _assert_company_access(prof.company)
+    if prof.get("pos_operational_mode") != "Passenger Ticketing POS":
+        frappe.throw(_("POS Profile {0} is not configured for Passenger Ticketing POS.").format(pos_profile))
     existing = frappe.db.get_value(
         "POS Opening Shift",
         {"user": frappe.session.user, "pos_profile": pos_profile, "status": "Open", "docstatus": 1},
@@ -284,18 +318,28 @@ def start_passenger_trip(
     default_fare=None,
 ):
     """Start a new passenger trip and open its Trip Ticketing Shift."""
+    _assert_passenger_api_role()
     if pos_profile:
         _assert_pos_profile_access(pos_profile)
     prof = frappe.get_doc("POS Profile", pos_profile) if pos_profile else None
+    if prof and prof.get("pos_operational_mode") != "Passenger Ticketing POS":
+        frappe.throw(_("POS Profile {0} is not in Passenger Ticketing POS mode.").format(prof.name))
     comp = company or (prof.company if prof else None)
     if not comp:
         frappe.throw(_("Company is required to start a passenger trip."))
+    if prof and prof.company != comp:
+        frappe.throw(_("POS Profile {0} does not belong to Company {1}.").format(prof.name, comp))
+    _assert_company_access(comp)
     validate_feature_enabled("enable_passenger_transport", comp, "Passenger Transportation")
+
+    if default_fare is not None and not _is_broad_passenger_manager() and frappe.session.user != "Administrator":
+        frappe.throw(_("Conductors are not authorized to set or override trip fares."), frappe.PermissionError)
 
     veh = vehicle or (prof.default_vehicle if prof else None)
     rte = route or (prof.default_route if prof else None)
     cond = conductor or _get_conductor_for_user(frappe.session.user) or (prof.default_conductor if prof else None)
-    if not _is_broad_passenger_manager() and frappe.session.user != "Administrator":
+    is_mgr = _is_broad_passenger_manager() or frappe.session.user == "Administrator"
+    if not is_mgr:
         user_cond = _get_conductor_for_user(frappe.session.user)
         if not user_cond or (cond and cond != user_cond):
             frappe.throw(_("Conductors may only start trips assigned to themselves."), frappe.PermissionError)
@@ -307,8 +351,12 @@ def start_passenger_trip(
         perm_v = [r.vehicle for r in (prof.get("permitted_vehicles") or []) if r.vehicle]
         if perm_v and veh not in perm_v:
             frappe.throw(_("Vehicle {0} is not permitted on POS Profile {1}.").format(veh, prof.name), frappe.PermissionError)
+        if not perm_v and not is_mgr and prof.get("default_vehicle") and veh != prof.default_vehicle:
+            frappe.throw(_("Vehicle {0} is not permitted on POS Profile {1}.").format(veh, prof.name), frappe.PermissionError)
         perm_r = [r.route for r in (prof.get("permitted_routes") or []) if r.route]
         if perm_r and rte and rte not in perm_r:
+            frappe.throw(_("Route {0} is not permitted on POS Profile {1}.").format(rte, prof.name), frappe.PermissionError)
+        if not perm_r and not is_mgr and prof.get("default_route") and rte and rte != prof.default_route:
             frappe.throw(_("Route {0} is not permitted on POS Profile {1}.").format(rte, prof.name), frappe.PermissionError)
     cap = int(frappe.db.get_value("Vehicle", veh, "seating_capacity") or 0)
     if cap <= 0:
@@ -317,9 +365,27 @@ def start_passenger_trip(
     drv = driver or frappe.db.get_value("Vehicle", veh, "assigned_driver") or cond
     fare = flt(default_fare)
     if fare <= 0 and rte:
-        fare = flt(
-            frappe.db.get_value("Passenger Schedule", {"route": rte, "is_active": 1}, "default_fare") or 0
-        )
+        orig, dest = frappe.db.get_value("Logistics Route", rte, ["origin", "destination"]) or (None, None)
+        if orig and dest:
+            fare = flt(
+                frappe.db.get_value(
+                    "Passenger Fare Rule",
+                    {"parent": rte, "parenttype": "Logistics Route", "boarding_stop": orig, "alighting_stop": dest},
+                    "adult_fare",
+                )
+                or 0
+            )
+        if fare <= 0:
+            schedules = frappe.get_all("Passenger Schedule", filters={"route": rte, "is_active": 1}, pluck="name")
+            if schedules and orig and dest:
+                fare = flt(
+                    frappe.db.get_value(
+                        "Passenger Fare Rule",
+                        {"parent": ["in", schedules], "boarding_stop": orig, "alighting_stop": dest},
+                        "adult_fare",
+                    )
+                    or 0
+                )
 
     open_shift = None
     if is_pos_next_installed() and pos_profile:
@@ -355,7 +421,9 @@ def start_passenger_trip(
 @frappe.whitelist()
 def resolve_passenger_fare(trip, boarding_stop=None, alighting_stop=None, passenger_category="Adult", fare_class="Standard"):
     """Automatically determine fare from route/schedule stop-to-stop rules or trip default."""
+    _assert_passenger_api_role()
     trip_doc = frappe.get_doc("Logistics Trip", trip)
+    _assert_company_access(trip_doc.company)
     if boarding_stop and alighting_stop and trip_doc.route:
         stops = _get_route_stops(trip_doc.route)
         seq_map = {s["location"]: s["seq"] for s in stops}
@@ -411,7 +479,9 @@ def sell_passenger_tickets(
     if passenger_count <= 0:
         frappe.throw(_("Number of passengers must be at least 1."))
 
+    _assert_passenger_api_role()
     trip_doc = frappe.get_doc("Logistics Trip", trip)
+    _assert_company_access(trip_doc.company)
     validate_feature_enabled("enable_passenger_transport", trip_doc.company, "Passenger Transportation")
     validate_feature_enabled("enable_passenger_ticketing", trip_doc.company, "Passenger Ticketing")
 
@@ -424,6 +494,34 @@ def sell_passenger_tickets(
     if not (roles & broad) and "Conductor" in roles:
         if not user_conductor or (trip_doc.conductor and trip_doc.conductor != user_conductor):
             frappe.throw(_("You are not authorized to sell tickets for Trip {0}.").format(trip), frappe.PermissionError)
+
+    effective_profile = pos_profile or trip_doc.pos_profile or settings.get("default_pos_profile")
+    if pos_profile:
+        _assert_pos_profile_access(pos_profile)
+        prof_company = frappe.db.get_value("POS Profile", pos_profile, "company")
+        if prof_company != trip_doc.company:
+            frappe.throw(_("POS Profile {0} does not belong to Company {1}.").format(pos_profile, trip_doc.company))
+        if trip_doc.pos_profile and pos_profile != trip_doc.pos_profile and user != "Administrator" and not (roles & broad):
+            frappe.throw(_("POS Profile {0} does not match Trip POS Profile {1}.").format(pos_profile, trip_doc.pos_profile), frappe.PermissionError)
+
+    if flt(discount_amount) > 0 and user != "Administrator" and not (roles & broad):
+        allow_disc = effective_profile and frappe.db.get_value("POS Profile", effective_profile, "allow_discount_change")
+        if not allow_disc:
+            frappe.throw(_("Conductors are not authorized to apply discounts."), frappe.PermissionError)
+
+    if pos_opening_shift and is_pos_next_installed() and frappe.db.exists("DocType", "POS Opening Shift"):
+        os_info = frappe.db.get_value(
+            "POS Opening Shift",
+            pos_opening_shift,
+            ["pos_profile", "company", "user", "status", "docstatus"],
+            as_dict=True,
+        )
+        if not os_info or os_info.docstatus != 1 or os_info.status != "Open":
+            frappe.throw(_("POS Opening Shift {0} is not open.").format(pos_opening_shift))
+        if os_info.company != trip_doc.company or (effective_profile and os_info.pos_profile != effective_profile):
+            frappe.throw(_("POS Opening Shift {0} does not match the trip's company or POS Profile.").format(pos_opening_shift))
+        if os_info.user != user and user != "Administrator" and not (roles & broad):
+            frappe.throw(_("POS Opening Shift {0} belongs to another user.").format(pos_opening_shift), frappe.PermissionError)
 
     resolved = resolve_passenger_fare(trip, boarding_stop=boarding_stop, alighting_stop=alighting_stop, passenger_category=passenger_category, fare_class=fare_class)
     approved_fare = flt(resolved["fare"])
@@ -492,7 +590,6 @@ def sell_passenger_tickets(
 
     total_fare = flt(unit_fare * passenger_count, 2)
     net_amount = max(0.0, flt(total_fare - flt(discount_amount), 2))
-    effective_profile = pos_profile or trip_doc.pos_profile or settings.get("default_pos_profile")
 
     si_name = None
     use_pos = bool(settings.get("enable_veritypos_ticketing")) or bool(effective_profile)
@@ -576,11 +673,13 @@ def sell_passenger_tickets(
 @frappe.whitelist()
 def record_passenger_dropoff(trip, passenger_count=1, alighting_stop=None, passenger_booking=None):
     """Record confirmed passenger drop-off / alighting and release capacity in multi-stop mode."""
+    _assert_passenger_api_role()
     count = int(passenger_count or 1)
     if count <= 0:
         frappe.throw(_("Drop-off passenger count must be at least 1."))
 
     trip_doc = frappe.get_doc("Logistics Trip", trip)
+    _assert_company_access(trip_doc.company)
     _assert_trip_conductor_or_manager(trip_doc)
     if trip_doc.status in ("Completed", "Closed", "Cancelled"):
         frappe.throw(_("Cannot record drop-offs on a {0} trip.").format(trip_doc.status))
@@ -659,9 +758,15 @@ def record_passenger_dropoff(trip, passenger_count=1, alighting_stop=None, passe
 @frappe.whitelist()
 def transition_passenger_trip(trip, action, route=None):
     """Execute passenger trip lifecycle transitions from VerityPOS."""
+    _assert_passenger_api_role()
     trip_doc = frappe.get_doc("Logistics Trip", trip)
+    _assert_company_access(trip_doc.company)
     _assert_trip_conductor_or_manager(trip_doc)
+    if action in ("depart", "arrive", "complete") and trip_doc.status in ("Completed", "Closed", "Cancelled"):
+        frappe.throw(_("Cannot transition Trip {0} from status {1}.").format(trip_doc.name, trip_doc.status))
     if action == "depart":
+        if trip_doc.status == "In Transit":
+            frappe.throw(_("Trip {0} is already In Transit.").format(trip_doc.name))
         trip_doc.db_set("passenger_trip_status", "In Transit")
         trip_doc.db_set("status", "In Transit")
         trip_doc.db_set("actual_departure", now_datetime())
@@ -696,8 +801,10 @@ def transition_passenger_trip(trip, action, route=None):
 
 @frappe.whitelist()
 def refund_passenger_ticket(passenger_booking, refund_amount=None):
+    _assert_passenger_api_role()
     pb = frappe.get_doc("Passenger Booking", passenger_booking)
     trip_doc = frappe.get_doc("Logistics Trip", pb.trip)
+    _assert_company_access(trip_doc.company)
     _assert_trip_conductor_or_manager(trip_doc)
     return pb.cancel_and_refund(refund_amount=refund_amount)
 
@@ -707,11 +814,12 @@ def create_conductor_day_end_settlement(
     company=None,
     conductor=None,
     actual_cash_counted=0,
-    opening_cash_float=0,
-    approved_cash_expenses=0,
+    opening_cash_float=None,
+    approved_cash_expenses=None,
     submit=0,
 ):
     """Consolidate all unsettled Trip Ticketing Shifts for the conductor into Conductor Daily Settlement."""
+    _assert_passenger_api_role()
     user = frappe.session.user
     roles = set(frappe.get_roles(user))
     approver_roles = {"System Manager", "Logistics Manager", "Passenger Transport Manager", "Transport Accountant"}
@@ -725,6 +833,7 @@ def create_conductor_day_end_settlement(
     if cint(submit) and not is_approver:
         frappe.throw(_("Only a Manager or Transport Accountant may approve and submit a Conductor Daily Settlement."), frappe.PermissionError)
     comp = company or frappe.db.get_value("Driver", cond, "company")
+    _assert_company_access(comp)
     shifts = frappe.get_all(
         "Trip Ticketing Shift",
         filters={
@@ -732,12 +841,45 @@ def create_conductor_day_end_settlement(
             "conductor": cond,
             "conductor_settlement": ["is", "not set"],
         },
-        pluck="name",
+        fields=["name", "trip", "pos_opening_shift"],
     )
     if not shifts:
         frappe.throw(_("No unsettled Trip Ticketing Shifts found for Conductor {0}.").format(cond))
 
-    for sname in shifts:
+    shift_names = [s["name"] for s in shifts]
+    trip_names = [s["trip"] for s in shifts if s.get("trip")]
+    pos_shifts = list({s["pos_opening_shift"] for s in shifts if s.get("pos_opening_shift")})
+
+    derived_float = 0.0
+    if pos_shifts and frappe.db.exists("DocType", "POS Opening Shift Detail"):
+        derived_float = flt(
+            frappe.db.sql(
+                """
+                SELECT COALESCE(SUM(opening_amount), 0)
+                FROM `tabPOS Opening Shift Detail`
+                WHERE parent IN %s AND mode_of_payment = 'Cash'
+                """,
+                (pos_shifts,),
+            )[0][0]
+        )
+
+    derived_expenses = 0.0
+    if trip_names and frappe.db.exists("DocType", "Transport Expense"):
+        derived_expenses = flt(
+            frappe.db.sql(
+                """
+                SELECT COALESCE(SUM(amount), 0)
+                FROM `tabTransport Expense`
+                WHERE trip IN %s AND status = 'Approved' AND docstatus < 2
+                """,
+                (trip_names,),
+            )[0][0]
+        )
+
+    eff_float = flt(opening_cash_float) if (is_approver and opening_cash_float is not None) else derived_float
+    eff_expenses = flt(approved_cash_expenses) if (is_approver and approved_cash_expenses is not None) else derived_expenses
+
+    for sname in shift_names:
         sdoc = frappe.get_doc("Trip Ticketing Shift", sname)
         if sdoc.status == "Open":
             sdoc.close_ticketing_shift(reason="Day-end conductor settlement", auto_sold_out=False)
@@ -747,11 +889,11 @@ def create_conductor_day_end_settlement(
         "company": comp,
         "settlement_date": nowdate(),
         "conductor": cond,
-        "opening_cash_float": flt(opening_cash_float),
-        "approved_cash_expenses": flt(approved_cash_expenses),
+        "opening_cash_float": eff_float,
+        "approved_cash_expenses": eff_expenses,
         "actual_cash_counted": flt(actual_cash_counted),
         "actual_cash_remitted": flt(actual_cash_counted),
-        "shifts": [{"trip_ticketing_shift": s} for s in shifts],
+        "shifts": [{"trip_ticketing_shift": s} for s in shift_names],
     })
     stl.insert(ignore_permissions=True)
     if cint(submit):
@@ -867,7 +1009,9 @@ def _create_ticket_sales_invoice(
 @frappe.whitelist()
 def close_trip_ticketing(trip, reason="Manual early closure"):
     """Close the active Trip Ticketing Shift for a passenger trip."""
+    _assert_passenger_api_role()
     trip_doc = frappe.get_doc("Logistics Trip", trip)
+    _assert_company_access(trip_doc.company)
     _assert_trip_conductor_or_manager(trip_doc)
     shift_name = trip_doc.active_ticketing_shift
     if not shift_name:
@@ -994,7 +1138,9 @@ def validate_pos_profile_doc(doc, method=None):
 @frappe.whitelist()
 def auto_configure_passenger_pos_defaults(company, pos_profile=None):
     """Safely populate missing Passenger POS defaults without overwriting valid configuration."""
+    _assert_passenger_api_role()
     _assert_manager_role()
+    _assert_company_access(company)
     accounts = _get_company_accounts(company)
     item = _get_or_create_service_item(accounts.passenger_item, "Passenger Fare Ticket", is_stock_item=0)
     cust = _ensure_walk_in_customer()
@@ -1021,6 +1167,8 @@ def auto_configure_passenger_pos_defaults(company, pos_profile=None):
 @frappe.whitelist()
 def check_passenger_pos_readiness(company, pos_profile=None):
     """Report any missing settings required for Passenger Ticketing POS."""
+    _assert_passenger_api_role()
+    _assert_company_access(company)
     missing = []
     if not frappe.db.exists("Logistics Company Settings", company):
         missing.append(_("Logistics Company Settings for {0}").format(company))
