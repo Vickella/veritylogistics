@@ -70,10 +70,18 @@ def _sync_passenger_workspace_shortcuts():
 
 
 def _ensure_own_workspaces_visible():
-    """Ensure VerityLogistics and its child workspaces remain visible and public."""
-    for name in ("VerityLogistics", "Freight Transport", "Passenger Transport", "Fleet Management"):
+    """Ensure VerityLogistics and its child workspaces remain visible, public, and ordered."""
+    seq_map = {
+        "VerityLogistics": 3.0,
+        "Freight Transport": 3.1,
+        "Passenger Transport": 3.2,
+        "Fleet Management": 3.3,
+    }
+    for name, seq in seq_map.items():
         if frappe.db.exists("Workspace", name):
-            frappe.db.set_value("Workspace", name, {"is_hidden": 0, "public": 1}, update_modified=False)
+            frappe.db.set_value(
+                "Workspace", name, {"is_hidden": 0, "public": 1, "sequence_id": seq}, update_modified=False
+            )
 
 
 def after_install():
