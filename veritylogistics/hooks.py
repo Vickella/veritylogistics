@@ -51,6 +51,7 @@ doc_events = {
     "Conductor Daily Settlement": {"before_save": "veritylogistics.services.title_service.set_human_readable_title"},
     "Transport Contract": {"before_save": "veritylogistics.services.title_service.set_human_readable_title"},
     "Sales Invoice": {
+        "before_submit": "veritylogistics.services.passenger_pos_service.apply_conductor_clearing_on_pos_invoice",
         "on_submit": "veritylogistics.services.finance_service.on_sales_invoice_submit",
         "on_cancel": "veritylogistics.services.finance_service.on_sales_invoice_cancel",
     },

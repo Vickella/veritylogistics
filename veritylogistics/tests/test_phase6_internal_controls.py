@@ -231,7 +231,9 @@ class TestPhase6InternalControls(FrappeTestCase):
         for old_s in frappe.get_all("Trip Ticketing Shift", filters={"conductor": self.cond1, "conductor_settlement": ["is", "not set"]}, pluck="name"):
             frappe.db.set_value("Trip Ticketing Shift", old_s, "conductor_settlement", "IGNORED-PRE")
 
-        # Trip 1: 10 pax A->C @ 8.0 = 80.0 (Cash), plus 1 approved Transport Expense = 10.0
+        # Trip 1: 10 pax A->C @ 8.0 = 80.0 (Cash)
+        # Approved Conductor Collections expense = 10.0 (deducted)
+        # Approved Company Bank expense = 50.0 (MUST NOT be deducted from conductor cash)
         t1 = start_passenger_trip(pos_profile=self.profile, vehicle=self.veh_allowed, route=self.route_name, default_fare=8.0)
         s1 = sell_passenger_tickets(trip=t1, passenger_count=10, payment_method="Cash", boarding_stop=self.loc_a, alighting_stop=self.loc_c, pos_profile=self.profile)
         frappe.get_doc({
@@ -241,7 +243,20 @@ class TestPhase6InternalControls(FrappeTestCase):
             "vehicle": self.veh_allowed,
             "expense_date": nowdate(),
             "expense_category": "Tolls",
+            "payment_source": "Conductor Collections",
             "amount": 10.0,
+            "currency": "USD",
+            "status": "Approved",
+        }).insert(ignore_permissions=True)
+        frappe.get_doc({
+            "doctype": "Transport Expense",
+            "company": self.company,
+            "trip": t1,
+            "vehicle": self.veh_allowed,
+            "expense_date": nowdate(),
+            "expense_category": "Repairs",
+            "payment_source": "Company Bank",
+            "amount": 50.0,
             "currency": "USD",
             "status": "Approved",
         }).insert(ignore_permissions=True)
@@ -252,13 +267,49 @@ class TestPhase6InternalControls(FrappeTestCase):
         s2 = sell_passenger_tickets(trip=t2, passenger_count=5, payment_method="Cash", boarding_stop=self.loc_a, alighting_stop=self.loc_b, pos_profile=self.profile)
         transition_passenger_trip(t2, "complete")
 
-        # Expected cash = (80 + 20) - 10 approved expense = 90.0; remit 85.0 -> 5.0 shortage
+        # Expected cash = (80 + 20) - 10 conductor cash expense = 90.0; remit 85.0 -> 5.0 shortage
         stl_res = create_conductor_day_end_settlement(company=self.company, conductor=self.cond1, actual_cash_counted=85.0, submit=1)
         stl = frappe.get_doc("Conductor Daily Settlement", stl_res["settlement"])
         self.assertAlmostEqual(flt(stl.gross_ticket_revenue), 100.0, places=2)
         self.assertAlmostEqual(flt(stl.approved_cash_expenses), 10.0, places=2)
         self.assertAlmostEqual(flt(stl.expected_cash_remittance), 90.0, places=2)
         self.assertAlmostEqual(flt(stl.cash_shortage), 5.0, places=2)
+        self.assertTrue(stl.remittance_journal_entry)
+
+        # Verify Conductor Cash Clearing GL entries (SI debited 100, Settlement JE credited 100 -> net 0)
+        clearing_acc = _ensure_conductor_clearing_account(self.company)
+        vouchers = [s1["sales_invoice"], s2["sales_invoice"], stl.remittance_journal_entry]
+        gl_net = flt(
+            frappe.db.sql(
+                "SELECT COALESCE(SUM(debit - credit), 0) FROM `tabGL Entry` WHERE account = %s AND voucher_no IN %s AND is_cancelled = 0",
+                (clearing_acc, tuple(vouchers)),
+            )[0][0]
+        )
+        self.assertAlmostEqual(gl_net, 0.0, places=2)
 
         # Verify 0 SLEs across both POS invoices
         self.assertEqual(frappe.db.count("Stock Ledger Entry", {"voucher_no": ["in", [s1["sales_invoice"], s2["sales_invoice"]]]}), 0)
+
+    def test_06_multi_company_omitted_param_isolation(self):
+        """When company param is omitted, User Permission restricts returned profiles and trips."""
+        from veritylogistics.services.passenger_pos_service import get_veritypos_passenger_context
+
+        other_co = _ensure_company("Phase6 Other Co", "P6O")
+        _ensure_logistics_company_settings(other_co)
+        other_veh = _ensure_vehicle("P6O-BUS-01", other_co, "Commuter Omnibus", "Company Owned", capacity=0)
+        frappe.db.set_value("Vehicle", other_veh, "seating_capacity", 18)
+        other_trip = start_passenger_trip(company=other_co, vehicle=other_veh, default_fare=5.0)
+
+        # Restrict user1 to self.company via User Permission
+        if not frappe.db.exists("User Permission", {"user": self.user1, "allow": "Company", "for_value": self.company}):
+            frappe.get_doc({
+                "doctype": "User Permission",
+                "user": self.user1,
+                "allow": "Company",
+                "for_value": self.company,
+            }).insert(ignore_permissions=True)
+
+        frappe.set_user(self.user1)
+        ctx = get_veritypos_passenger_context()
+        self.assertTrue(all(p["company"] == self.company for p in ctx["passenger_profiles"]))
+        self.assertNotIn(other_trip, [t["name"] for t in ctx["trips"]])

@@ -47,13 +47,25 @@ def _get_conductor_for_user(user):
     return None
 
 
+def _get_permitted_companies(user=None):
+    u = user or frappe.session.user
+    if u == "Administrator" or "System Manager" in frappe.get_roles(u):
+        return []
+    from frappe.core.doctype.user_permission.user_permission import get_permitted_documents
+    return get_permitted_documents("Company") or []
+
+
 def _get_authorized_passenger_profiles(user):
     roles = set(frappe.get_roles(user))
     broad = {"System Manager", "Logistics Manager", "Passenger Transport Manager"}
+    permitted_companies = _get_permitted_companies(user)
     if user == "Administrator" or (roles & broad):
+        filters = {"disabled": 0, "pos_operational_mode": "Passenger Ticketing POS"}
+        if permitted_companies:
+            filters["company"] = ["in", permitted_companies]
         profiles = frappe.get_all(
             "POS Profile",
-            filters={"disabled": 0, "pos_operational_mode": "Passenger Ticketing POS"},
+            filters=filters,
             fields=[
                 "name", "company", "currency", "pos_operational_mode",
                 "default_conductor", "default_vehicle", "default_route",
@@ -78,6 +90,8 @@ def _get_authorized_passenger_profiles(user):
             user,
             as_dict=True,
         )
+        if permitted_companies:
+            profiles = [p for p in profiles if p.company in permitted_companies]
 
     for p in profiles:
         p["payment_methods"] = frappe.get_all(
@@ -157,10 +171,13 @@ def get_veritypos_passenger_context(pos_profile=None, company=None):
         "trip_type": ["in", ["Passenger Scheduled", "Passenger Charter", "Commuter"]],
         "status": ["not in", ["Completed", "Closed", "Cancelled"]],
     }
+    permitted_companies = _get_permitted_companies(user)
     if company:
         filters["company"] = company
     elif open_shift and open_shift.company:
         filters["company"] = open_shift.company
+    elif permitted_companies:
+        filters["company"] = ["in", permitted_companies]
     if not (roles & broad) and "Conductor" in roles and cond:
         filters["conductor"] = cond
 
@@ -870,7 +887,7 @@ def create_conductor_day_end_settlement(
                 """
                 SELECT COALESCE(SUM(amount), 0)
                 FROM `tabTransport Expense`
-                WHERE trip IN %s AND status = 'Approved' AND docstatus < 2
+                WHERE trip IN %s AND payment_source = 'Conductor Collections' AND status = 'Approved' AND docstatus < 2
                 """,
                 (trip_names,),
             )[0][0]
@@ -897,8 +914,10 @@ def create_conductor_day_end_settlement(
     })
     stl.insert(ignore_permissions=True)
     if cint(submit):
-        stl.submit()
-    return {"settlement": stl.name, "status": stl.status, "expected_cash_remittance": stl.expected_cash_remittance}
+        stl.submit_settlement()
+        stl.approve_settlement()
+        stl.settle_and_post()
+    return {"settlement": stl.name, "status": stl.status, "expected_cash_remittance": stl.expected_cash_remittance, "journal_entry": stl.remittance_journal_entry}
 
 
 def _create_ticket_sales_invoice(
@@ -980,7 +999,12 @@ def _create_ticket_sales_invoice(
         if is_pos_next_installed():
             open_pos_shift = pos_opening_shift or frappe.db.get_value(
                 "POS Opening Shift",
-                {"pos_profile": effective_profile, "status": "Open", "docstatus": 1},
+                {
+                    "pos_profile": effective_profile,
+                    "user": frappe.session.user,
+                    "status": "Open",
+                    "docstatus": 1,
+                },
                 "name",
             )
             if open_pos_shift:
@@ -998,7 +1022,15 @@ def _create_ticket_sales_invoice(
                 frappe.PermissionError,
             )
         net_total = max(0.0, flt(unit_fare * passenger_count - flt(discount_amount), 2))
-        si_dict["payments"] = [{"mode_of_payment": payment_method, "amount": net_total}]
+        pay_row = {"mode_of_payment": payment_method, "amount": net_total}
+        if payment_method == "Cash":
+            clearing_acc = (
+                frappe.db.get_value("POS Profile", effective_profile, "conductor_clearing_account")
+                or accounts.conductor_clearing_account
+            )
+            if clearing_acc:
+                pay_row["account"] = clearing_acc
+        si_dict["payments"] = [pay_row]
 
     si = frappe.get_doc(si_dict)
     si.insert(ignore_permissions=True)
@@ -1057,6 +1089,24 @@ def _ensure_conductor_clearing_account(company):
             "root_type": "Asset",
         }).insert(ignore_permissions=True).name
     return None
+
+
+def apply_conductor_clearing_on_pos_invoice(doc, method=None):
+    """Ensure Cash POS ticket sales debit the configured Conductor Cash Clearing account."""
+    if not doc.get("is_pos") or not doc.get("trip_ticketing_shift"):
+        return
+    clearing_acc = None
+    if doc.get("pos_profile"):
+        clearing_acc = frappe.db.get_value("POS Profile", doc.pos_profile, "conductor_clearing_account")
+    if not clearing_acc and doc.get("company"):
+        clearing_acc = frappe.db.get_value(
+            "Logistics Company Settings", doc.company, "conductor_cash_clearing_account"
+        )
+    if not clearing_acc:
+        return
+    for p in doc.get("payments") or []:
+        if p.mode_of_payment == "Cash":
+            p.account = clearing_acc
 
 
 def validate_pos_profile_doc(doc, method=None):

@@ -1,6 +1,6 @@
 # VerityLogistics Final Commercial Acceptance Report
 
-**Release Version**: `1.5.1` (Final Defect Closure & Commercial Operational Acceptance)
+**Release Version**: `1.5.2` (Final Defect Closure & Commercial Operational Acceptance)
 **Target Platform**: Frappe Framework `15.111.1` / ERPNext `15.111.0` / VerityPOS (`pos_next`)
 **Primary Verification Site**: `https://logistics.veritypack.cloud`
 **Manual UAT Checklist**: [manual_uat_checklist.md](file:///C:/Users/havano/Documents/vt/veritylogistics/docs/manual_uat_checklist.md)
@@ -24,13 +24,16 @@
   - Cash Shortage: `USD 5.00`
   - Stock Ledger Entries (`SLE`): **`0`**
 
-## 3. Automated Regression Results (`30 / 30 PASSED`)
+- **Conductor Cash Clearing GL Reconciliation**: `Sales Invoice` (`Cash`) debits `Conductor Cash Clearing` (`USD 100.00`), `Conductor Daily Settlement` (`settle_and_post`) credits `Conductor Cash Clearing` (`USD 100.00`) → Net Clearing Balance: **`USD 0.00`**.
+  - **Expense Isolation**: `Company Bank` expense (`USD 50.00`) excluded from conductor cash; only `Conductor Collections` approved expense (`USD 10.00`) deducted.
+
+## 3. Automated Regression Results (`31 / 31 PASSED`)
 - `test_veritylogistics`: **6 / 6 PASSED**
 - `test_phase2_passenger_veritypos_and_settlement`: **3 / 3 PASSED**
 - `test_phase3_comprehensive`: **5 / 5 PASSED**
 - `test_phase4_commercial_certification`: **5 / 5 PASSED**
 - `test_veritypos_passenger_integration`: **6 / 6 PASSED**
-- `test_phase6_internal_controls`: **5 / 5 PASSED**
+- `test_phase6_internal_controls`: **6 / 6 PASSED**
 
 ## 4. Final Determination
-- **Status**: **Conditionally Ready** — All **30 / 30** automated tests pass, live HTTPS routes, non-Admin Conductor flows, and accounting/zero-SLE controls are verified on `logistics.veritypack.cloud`. Interactive visual browser UAT (using `docs/manual_uat_checklist.md` on a desktop browser / WSL2 with CDP) remains the final sign-off step.
+- **Status**: **Conditionally Ready** — All **31 / 31** automated tests pass, live HTTPS routes, non-Admin Conductor flows, native `POS Closing Shift`, and `Conductor Cash Clearing` GL reconciliation are verified on `logistics.veritypack.cloud`. Interactive visual browser UAT remains pending for the product owner using [manual_uat_checklist.md](file:///C:/Users/havano/Documents/vt/veritylogistics/docs/manual_uat_checklist.md).
